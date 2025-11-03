@@ -1,0 +1,79 @@
+
+@startuml c1
+!include <C4/C4_Container>
+
+title Strawbery - System Context Diagram
+
+Person(user, "User", "Saves and searches bookmarks using the Strawbery browser extension")
+
+System(strawbery, "Strawbery", "Bookmarking and AI-enhanced content management system")
+
+
+Rel(user, strawbery, "Uses the browser extension to bookmark and search pages")
+
+@enduml
+
+
+
+@startuml c2
+
+!include <C4/C4_Container>
+
+
+title Strawbery - Container Diagram
+
+Person(user, "User", "Interacts through the Strawbery browser extension")
+
+System_Boundary(strawbery, "Strawbery") {
+  Container_Ext(browser, "Browser Extension", "JavaScript", "User interface and scraper. Extracts webpage content (via Readability.js) and communicates with the backend API.")
+  Container(backend, "Backend (Go)", "Go", "Handles bookmark storage, AI job management, authentication, and search API.")
+  Container(ai, "AI Model Service", "Python", "Indexes, summarizes, and classifies bookmarked content asynchronously.")
+  ContainerDb(rdb, "Relational Database", "PostgreSQL", "Stores bookmark metadata, summaries, tags, embeddings, and references to object storage.")
+  ContainerDb(objstore, "Object Storage", "S3/MinIO", "Stores raw and processed content blobs (Markdown, HTML, text, etc.)")
+  ContainerQueue(queue, "Job Queue", "Redis/RabbitMQ", "Manages background processing jobs for the AI model service.")
+}
+
+Rel(user, browser, "Interacts with", "UI")
+Rel(browser, backend, "Sends parsed content, performs search & retrieval", "HTTPS")
+Rel(backend, rdb, "Stores metadata, summaries, tags")
+Rel(backend, objstore, "Stores raw/processed content blobs")
+Rel(backend, queue, "Enqueues job for AI processing")
+Rel(queue, ai, "Pulls jobs for processing")
+Rel(ai, objstore, "Reads content blob for analysis")
+Rel(ai, rdb, "Updates DB with summaries, tags, embeddings")
+Rel(backend, ai, "Performs direct embedding/search queries")
+
+@enduml
+
+
+@startuml c3
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Strawbery - Backend Component Diagram (Go)
+
+Container_Boundary(backend, "Backend (Go)") {
+  Component(api, "API Gateway", "Exposes REST/gRPC endpoints for the browser extension")
+  Component(auth, "Auth Service", "Handles user authentication and session management")
+  Component(archive, "Bookmark Archive Manager", "Stores and retrieves bookmark data from the relational DB and object storage")
+  Component(job, "Job Enqueuer", "Adds tasks to the job queue for AI processing")
+  Component(query, "AI Query Engine", "Interfaces with the AI Model for embeddings and semantic search")
+}
+
+ContainerDb(rdb, "Relational Database", "PostgreSQL", "Metadata, summaries, embeddings, tags")
+ContainerDb(objstore, "Object Storage", "S3/MinIO", "Raw and processed content blobs (Markdown, HTML, text)")
+ContainerQueue(queue, "Job Queue", "Redis/RabbitMQ", "Holds deferred AI processing jobs")
+Container(ai, "AI Model (Python)", "Processes indexing, summarization, and classification")
+
+Rel(api, auth, "Authenticates users")
+Rel(api, archive, "Saves and retrieves bookmarks")
+Rel(archive, rdb, "Stores/retrieves metadata")
+Rel(archive, objstore, "Stores/retrieves content blobs")
+Rel(archive, job, "Enqueues processing tasks")
+Rel(job, queue, "Pushes job metadata")
+Rel(queue, ai, "AI service pulls jobs for processing")
+Rel(ai, objstore, "Reads content blobs for processing")
+Rel(ai, rdb, "Updates with summaries/tags/embeddings")
+Rel(query, ai, "Sends embedding/search requests")
+Rel(api, query, "Handles semantic search and retrieval")
+
+@enduml
