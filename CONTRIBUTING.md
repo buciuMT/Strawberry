@@ -2,13 +2,19 @@
 
 Thank you for contributing to Strawberry! Follow these guidelines to get started.
 
+## Prerequisites
+
+To setup the project, you need to have the following installed:
+- **TypeScript/JavaScript**: [Node.js](https://nodejs.org/) v24 and [pnpm](https://pnpm.io/)
+- **Rust**: [Rust](https://www.rust-lang.org/) v1.92
+
 ## Quick Start
 
 ```bash
 # Clone and setup
 git clone https://github.com/unibuc-ro/proiect-inginerie-software-crft.git
 cd proiect-inginerie-software-crft
-docker-compose up -d
+docker-compose -f infra/docker/docker-compose.yml up -d
 
 # Create a branch
 git checkout -b feature/US-X.X-description
@@ -29,20 +35,15 @@ git push origin feature/US-X.X-description
 
 ## Code Standards
 
-### Backend (Go)
-- Follow [Effective Go](https://golang.org/doc/effective_go)
-- Use `gofmt` and `golint`
-- Write tests for all functions
+### Rust
+- Follow standard Rust idioms
+- Use `cargo fmt` for formatting
+- Use `cargo clippy` for linting
+- Write tests for logic
 
-### AI Service (Python)
-- Follow [PEP 8](https://pep8.org/)
-- Use `black` for formatting
-- Add type hints
-
-### Frontend (React/TypeScript)
-- Follow [Airbnb Style Guide](https://github.com/airbnb/javascript/tree/master/react)
-- Use `prettier` and `eslint`
-- Write component tests
+### TypeScript
+- Use `biome` for formatting and linting
+- Follow the rules defined in `biome.jsonc`
 
 ## Commit Format
 

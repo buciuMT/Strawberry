@@ -21,6 +21,7 @@ pub trait Config {
     fn jwks_http_timeout(&self) -> Duration;
     fn jwks_min_refresh_interval(&self) -> Duration;
     fn jwks_backoff_duration(&self) -> Duration;
+    fn jwks_disable_refresher(&self) -> bool;
     fn jwks_refresh_jitter(&self) -> Duration;
     fn jwks_refresh_interval(&self) -> Duration;
     fn jwt_algorithm(&self) -> Algorithm {

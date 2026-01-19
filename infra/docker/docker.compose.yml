@@ -6,7 +6,7 @@ services:
     ports:
       - "5432:5432"
     env_file:
-      - ../.env
+      - ../../.env
     volumes:
       - pg_volume:/var/lib/postgresql/data:rw
       - ../pg/postgres.conf:/etc/postgresql/postgresql.conf:ro

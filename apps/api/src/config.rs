@@ -62,6 +62,7 @@ pub struct AppConfig {
     jwks_http_timeout: Duration,
     jwks_min_refresh_interval: Duration,
     jwks_backoff_duration: Duration,
+    jwks_disable_refresher: bool,
     jwks_refresh_jitter: Duration,
     jwks_refresh_interval: Duration,
 
@@ -102,6 +103,7 @@ impl AppConfig {
                 .unwrap_or(Duration::from_hours(1)),
             jwt_audience: env_var("JWT_AUDIENCE")?,
             jwt_issuer: env_var("JWT_ISSUER")?,
+            jwks_disable_refresher: env_bool("JWKS_DISABLE_REFRESHER").unwrap_or(false),
         })
     }
 }
@@ -187,6 +189,10 @@ impl strawberry_auth::Config for AppConfig {
 
     fn jwt_issuer(&self) -> &str {
         &self.jwt_issuer
+    }
+
+    fn jwks_disable_refresher(&self) -> bool {
+        self.jwks_disable_refresher
     }
 }
 
