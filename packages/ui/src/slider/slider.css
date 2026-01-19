@@ -1,0 +1,114 @@
+@layer components {
+  .strawberry-slider-root {
+    &:where([data-orientation=horizontal]) {
+      width: 100%;
+    }
+  }
+
+  .strawberry-slider-control {
+    display: flex;
+    touch-action: none;
+    user-select: none;
+
+    &:where([data-orientation=vertical]) {
+      height: 100%;
+      min-height: --spacing(44);
+      flex-direction: column;
+    }
+
+    &:where([data-orientation=horizontal]) {
+      width: 100%;
+      min-width: --spacing(44);
+    }
+
+    &:where([data-disabled]) {
+      pointer-events: none;
+      opacity: 0.64;
+    }
+  }
+
+  .strawberry-slider-track {
+    position: relative;
+    flex-grow: 1;
+
+    user-select: none;
+
+    &:where([data-orientation=horizontal]) {
+      height: --spacing(1);
+      width: 100%;
+
+      &::before {
+        inset-block: 0;
+        inset-inline: --spacing(0.5);
+      }
+    }
+
+    &:where([data-orientation=vertical]) {
+      height: 100%;
+      width: --spacing(1);
+
+      &::before {
+        inset-block: --spacing(0.5);
+        inset-inline: 0;
+      }
+    }
+
+    &::before {
+      position: absolute;
+      content: "";
+      border-radius: 9999px;
+      background-color: var(--surface-track);
+    }
+  }
+
+  .strawberry-slider-indicator {
+    user-select: none;
+    border-radius: 9999px;
+    background: var(--accent-9);
+
+    &:where([data-orientation=horizontal]) {
+      margin-inline-start: --spacing(0.5);
+    }
+
+    &:where([data-orientation=vertical]) {
+      margin-inline-end: --spacing(0.5);
+    }
+  }
+
+  .strawberry-slider-thumb {
+    display: block;
+    flex-shrink: 0;
+
+    width: --spacing(5);
+    height: --spacing(5);
+    @media(min-width: 40rem) {
+      width: --spacing(4);
+      height: --spacing(4);
+    }
+
+    user-select: none;
+
+    border-radius: 9999px;
+    border: 1px solid var(--surface-9);
+
+    box-shadow: var(--shadow-xs);
+    outline: none;
+
+    background: white;
+    background-clip: padding-box;
+
+    transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+
+      border-radius: 9999px;
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);;
+    }
+
+    &:focus-visible, &:has(*:focus-visible), &[data-dragging] {
+      box-shadow: var(--ring-focus);
+    }
+  }
+}

@@ -1,0 +1,205 @@
+@layer components {
+  .strawberry-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+
+    background-color: rgba(0 0 0 / 0.32);
+    backdrop-filter: blur(4px);
+
+    transition: all 200ms ease-out;
+    &[data-starting-style], &[data-ending-style] {
+      opacity: 0;
+    }
+  }
+
+  .strawberry-sheet-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+
+    &:where([data-inset]) {
+      @media(min-width: 40rem) {
+        padding-inline: --spacing(4);
+        padding-block: --spacing(4);
+      }
+    }
+
+    &:where([data-side="bottom"]) {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding-block-start: --spacing(12);
+    }
+
+    &:where([data-side="top"]) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      padding-block-end: --spacing(12);
+    }
+
+    &:where([data-side="left"]) {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    &:where(:not([data-side]), [data-side="right"]) {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+
+  .strawberry-sheet-popup {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+    max-height: 100%;
+
+    width: full;
+    min-width: 0;
+
+    background-color: var(--popover);
+    background-clip: padding-box;
+    color: var(--popover-foreground);
+
+    box-shadow: var(--shadow-lg);
+
+    will-change: transform;
+    transition-property: opacity,translate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+
+    &::before {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);
+
+      @media(max-width: 40rem) {
+        display: none;
+      }
+    }
+
+    &[data-starting-style], &[data-ending-style] {
+      opacity: 0;
+    }
+
+    &:where([data-side="bottom"]){
+      grid-row-start: 2;
+      border-block-start: 1px;
+
+      &[data-starting-style], &[data-ending-style] {
+        translate: 0 --spacing(8);
+      }
+    }
+
+    &:where([data-side="top"]){
+      border-block-end: 1px;
+
+      &[data-starting-style], &[data-ending-style] {
+        translate: 0 --spacing(-8);
+      }
+    }
+
+    &:where([data-side="left"]){
+      width: calc(100% - --spacing(12));
+      max-width: 28rem;
+      border-inline-end: 1px;
+
+      &[data-starting-style], &[data-ending-style] {
+        translate: --spacing(-8) 0;
+      }
+    }
+
+    &:where(:not([data-side]), [data-side="right"]) {
+      grid-column-start: 2;
+
+      width: calc(100% - --spacing(12));
+      max-width: 28rem;
+      border-inline-start: 1px;
+
+      &[data-starting-style], &[data-ending-style] {
+        translate: --spacing(8) 0;
+      }
+    }
+  }
+
+  .strawberry-sheet-header {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2);
+
+    padding-inline: --spacing(6);
+    padding-block: --spacing(6);
+
+    @media(max-width: 40rem) {
+      padding-block-end: --spacing(4);
+    }
+
+    :where(*:is([data-slot=sheet-popup]:has([data-slot=sheet-panel]))) & {
+      padding-bottom: --spacing(3);
+    }
+  }
+
+  .strawberry-sheet-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: --spacing(2);
+
+    padding-inline: --spacing(6);
+
+    @media(min-width: 40rem) {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+
+    &:where(:not([data-variant]), [data-variant="default"]) {
+      border-top: 1px solid var(--border);
+
+      background: var(--surface-a2);
+      padding-block: --spacing(4);
+    }
+
+    &:where([data-variant="bare"]) {
+      padding-top: --spacing(4);
+      padding-bottom: --spacing(6);
+
+      :where([data-slot="sheet-popup"]:has([data-slot="sheet-panel"])) & {
+        padding-top: --spacing(3);
+      }
+    }
+  }
+
+  .strawberry-sheet-title {
+    line-height: 1;
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  .strawberry-sheet-description {
+    font-size: var(--text-sm);
+  }
+
+  .strawberry-sheet-panel {
+    padding-inline: --spacing(6);
+    padding-block-end: --spacing(6);
+
+    :where(*:is([data-slot=sheet-popup]:has([data-slot=sheet-header]))) & {
+      padding-block-start: --spacing(1);
+    }
+
+    :where(*:is([data-slot=sheet-popup]:not(:has([data-slot=sheet-header])))) & {
+      padding-block-start: --spacing(6);
+    }
+
+    :where(*:is([data-slot=sheet-popup]:not(:has([data-slot=sheet-footer])))) & {
+      padding-block-end: --spacing(6) !important;
+    }
+
+    :where(*:is([data-slot=sheet-popup]:not(:has([data-slot=sheet-footer].border-t)))) & {
+      padding-block-end: --spacing(1);
+    }
+  }
+}

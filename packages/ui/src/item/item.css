@@ -1,0 +1,177 @@
+@layer components {
+  .strawberry-item-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .strawberry-item-separator {
+    margin-block: 0;
+  }
+
+  .strawberry-item-root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    outline: none;
+
+    font-size: var(--text-sm);
+
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: 100ms;
+    transition-duration: var(--default-transition-duration);
+
+    &:focus-visible {
+      box-shadow: var(--ring-focus);
+    }
+
+    &:is(a) {
+       background: var(--accent-a3);
+
+       transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+       transition-timing-function: 100ms;
+       transition-duration: var(--default-transition-duration);
+    }
+
+    &:where(:not([data-variant]), [data-variant="default"]) {
+      background: transparent;
+    }
+
+    &:where([data-variant="outline"]) {
+      border-color: var(--border);
+    }
+
+    &:where([data-variant="card"]) {
+      background: var(--card);
+    }
+
+    &:where(:not([data-size], [data-size="md"])) {
+      gap: --spacing(4);
+
+      padding-inline: --spacing(4);
+      padding-block: --spacing(4);
+    }
+
+    &:where([data-size="sm"]) {
+      gap: --spacing(2.5);
+
+      padding-inline: --spacing(4);
+      padding-block: --spacing(3);
+    }
+  }
+
+  .strawberry-item-media {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+
+    &:is(:where(.strawberry-item-root):has(*:is([data-slot=item-description])) *) {
+       align-self: flex-start;
+       translate: 0 --spacing(0.5);
+    }
+
+    & svg {
+      pointer-events: none;
+
+      &:not([class*='size-']) {
+        width: --spacing(4);
+        height: --spacing(4);
+      }
+    }
+
+    &:where(:not([data-variant]), [data-variant="default"]) {
+      background: transparent;
+    }
+
+    &:where([data-variant="icon"]) {
+      width: --spacing(8);
+      height: --spacing(8);
+
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-4);
+    }
+
+    &:where([data-variant="image"]) {
+      width: --spacing(10);
+      height: --spacing(10);
+      overflow: hidden;
+
+      border-radius: var(--radius-sm);
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  }
+
+  .strawberry-item-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: --spacing(1);
+
+    & + [data-slot=item-content] {
+      flex: none;
+    }
+  }
+
+  .strawberry-item-title {
+    display: flex;
+    align-items: center;
+    gap: --spacing(2);
+
+    width: fit-content;
+
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-surface-contrast);
+  }
+
+  .strawberry-item-description {
+    text-wrap: balance;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--text-surface);
+    line-height: var(--leading-sm);
+
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    & > a {
+      color: var(--primary);
+      text-decoration-line: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .strawberry-item-actions {
+    display: flex;
+    align-items: center;
+    gap: --spacing(2);
+  }
+
+  .strawberry-item-header {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: --spacing(2);
+  }
+
+  .strawberry-item-footer {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: --spacing(2);
+  }
+}

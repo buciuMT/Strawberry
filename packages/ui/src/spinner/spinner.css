@@ -1,0 +1,5 @@
+@layer components {
+  .strawberry-spinner {
+    animation: var(--animate-spin);
+  }
+}

@@ -1,0 +1,35 @@
+@layer components {
+  .strawberry-kbd:has(> .strawberry-kbd) {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1);
+  }
+
+  .strawberry-kbd:not(:has(> .strawberry-kbd)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+
+    height: --spacing(5);
+    min-width: --spacing(5);
+
+    gap: --spacing(1);
+    padding-inline: --spacing(1);
+
+    border-radius: --spacing(1);
+    background-color: var(--muted);
+
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--muted-foreground);
+
+    font-size: var(--text-xs);
+
+    & svg:not([class*='size-']) {
+      width: --spacing(3);
+      height: --spacing(3);
+    }
+  }
+}

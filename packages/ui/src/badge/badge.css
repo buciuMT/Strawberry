@@ -1,0 +1,86 @@
+@layer components {
+  .strawberry-badge {
+    /*   "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap px-2 py-0.5 font-medium text-xs leading-(--leading-compact) transition-color focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:pointer-events-none [&>svg]:size-3",
+ */
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(1);
+
+    width: fit-content;
+
+    overflow: hidden;
+    white-space: nowrap;
+
+    padding-inline: --spacing(2);
+    padding-block: --spacing(0.5);
+
+    font-weight: 500;
+    font-size: var(--text-xs);
+    line-height: 1;
+
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:focus-visible {
+      box-shadow: var(--ring-focus);
+    }
+
+    & > svg {
+      pointer-events: none;
+
+      width: --spacing(3);
+      height: --spacing(3);
+    }
+
+    &:where(:not([data-variant]), [data-variant="default"]) {
+      background: var(--accent-a3);
+      color: var(--accent-11);
+    }
+
+    &:where([data-variant="info"]) {
+      background: var(--info-a3);
+      color: var(--info-11);
+    }
+
+    &:where([data-variant="success"]) {
+      background: var(--success-a3);
+      color: var(--success-11);
+    }
+
+    &:where([data-variant="warning"]) {
+      background: var(--warning-a3);
+      color: var(--warning-11);
+    }
+
+    &:where([data-variant="danger"]) {
+      background: var(--danger-a3);
+      color: var(--danger-11);
+    }
+
+    &:where([data-variant="outline"]) {
+      position: relative;
+      border: 1px solid var(--border);
+
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: var(--shadow-xs);
+
+      &::before {
+        content: "";
+        /*position: absolute;*/
+
+        width: --spacing(2);
+        height: --spacing(2);
+        border-radius: 9999px;
+        background: var(--accent-9)
+      }
+    }
+
+    border-radius: var(--radius-md);
+    &[data-rounded] {
+      border-radius: 9999px;
+    }
+  }
+}
