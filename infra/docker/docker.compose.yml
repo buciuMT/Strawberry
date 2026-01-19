@@ -39,6 +39,25 @@ services:
     networks:
       - strawberry
 
+  clickstack:
+    image: clickhouse/clickstack-all-in-one:latest
+    container_name: strawberry-clickstack
+    ports:
+      - "8081:8080"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - clickstack_db:/data/db
+      - clickstack_data:/var/lib/clickhouse
+      - clickstack_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8123/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - strawberry
 
 networks:
   strawberry:
@@ -46,4 +65,10 @@ networks:
 
 volumes:
   pg_volume:
+    driver: local
+  clickstack_db:
+    driver: local
+  clickstack_data:
+    driver: local
+  clickstack_logs:
     driver: local

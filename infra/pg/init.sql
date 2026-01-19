@@ -11,3 +11,20 @@ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA auth TO auth_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA auth TO auth_user;
 ALTER ROLE auth_user SET search_path TO auth, public;
 
+-- 3. Create API User
+-- This user has full control over the 'api' schema
+CREATE USER api_user WITH PASSWORD 'strawberry_api';
+GRANT USAGE ON SCHEMA api TO api_user;
+GRANT CREATE ON SCHEMA api TO api_user;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA api TO api_user;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA api TO api_user;
+ALTER ROLE api_user SET search_path TO api, public;
+
+-- 4. Cross-Schema Permissions
+-- Allow 'api_user' to READ (SELECT) tables in 'auth' schema
+GRANT USAGE ON SCHEMA auth TO api_user;
+
+-- Ensure that for any NEW table created by 'auth_user' in 'auth' schema,
+-- 'api_user' automatically gets SELECT permission.
+ALTER DEFAULT PRIVILEGES FOR ROLE auth_user IN SCHEMA auth
+GRANT SELECT ON TABLES TO api_user;

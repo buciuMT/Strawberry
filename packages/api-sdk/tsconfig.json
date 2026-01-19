@@ -1,0 +1,7 @@
+{
+  "extends": ["@strawberry/tsconfig/react.json"],
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "exactOptionalPropertyTypes": false
+  }
+}
