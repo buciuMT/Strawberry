@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "fmt": "pnpm biome format . --write && pnpm biome check . --write"
+    "fmt": "pnpm biome format . --write && pnpm biome check . --write",
+    "typecheck": "tsc",
+    "turbo": "turbo"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.7",
+    "@biomejs/biome": "^2.3.11",
     "@strawberry/tsconfig": "workspace:*",
+    "@types/node": "^24.10.1",
+    "turbo": "^2.7.4",
     "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@10.23.0"

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.3.7/schema.json",
+
+  "vcs": {
+    "enabled": true,
+    "defaultBranch": "main",
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!**/.next",
+      "!**/dist",
+      "!**/.turbo",
+      "!**/dev-dist",
+      "!**/.zed",
+      "!**/.vscode",
+      "!**/routeTree.gen.ts",
+      "!**/src-tauri",
+      "!**/.nuxt",
+      "!**/.pnpm-store",
+      "!**/graphql-env.d.ts",
+      "!**/gen/*"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 90,
+    "attributePosition": "auto"
+  },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "a11y": {
+        "noSvgWithoutTitle": "off",
+        "useSemanticElements": "warn",
+        "useFocusableInteractive": "warn"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "warn",
+        "noUnusedImports": "error",
+        "noChildrenProp": "off",
+        "useJsxKeyInIterable": "error",
+        "noUnsafeOptionalChaining": "error"
+      },
+      "style": {
+        "useBlockStatements": "error",
+        "noNonNullAssertion": "error",
+        "useConst": "error",
+        "noUselessElse": "error",
+        "useImportType": "error",
+        "useFragmentSyntax": "error",
+        "useAsConstAssertion": "error",
+        "useTemplate": "error",
+        "noYodaExpression": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noNegationElse": "error",
+        "useSelfClosingElements": "error",
+        "useShorthandAssign": "error",
+        "noParameterAssign": "error",
+        "useNumberNamespace": "error",
+        "useSingleVarDeclarator": "error",
+        "noDefaultExport": "error",
+        "useExportType": "error",
+        "useThrowOnlyError": "error",
+        "noShoutyConstants": "error",
+        "useDefaultParameterLast": "error"
+      },
+      "performance": {
+        "noDelete": "off"
+      },
+
+      "suspicious": {
+        "noDoubleEquals": "error",
+        "useIsArray": "error",
+        "noFallthroughSwitchClause": "error",
+        "noExplicitAny": "error",
+        "recommended": true
+      },
+
+      "complexity": {
+        "noForEach": "off",
+        "noExtraBooleanCast": "error",
+        "noUselessTernary": "error",
+        "noUselessTypeConstraint": "error",
+        "noUselessStringConcat": "error",
+        "useOptionalChain": "error",
+        "useDateNow": "error"
+      },
+
+      "nursery": {
+        "useSortedClasses": {
+          "level": "warn",
+          "fix": "safe",
+          "options": {
+            "functions": ["clsx", "cva", "cn"]
+          }
+        }
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "jsxQuoteStyle": "double",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "all",
+      "semicolons": "always",
+      "arrowParentheses": "always",
+      "bracketSpacing": true,
+      "bracketSameLine": false,
+      "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "formatter": { "enabled": true },
+    "linter": { "enabled": true },
+    "assist": { "enabled": true },
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
+}

@@ -32,6 +32,7 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "incremental": true,
+    "composite": true,
 
     "declaration": true,
     "declarationMap": true,
