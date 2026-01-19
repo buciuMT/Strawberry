@@ -21,10 +21,25 @@ GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA api TO api_user;
 ALTER ROLE api_user SET search_path TO api, public;
 
 -- 4. Cross-Schema Permissions
--- Allow 'api_user' to READ (SELECT) tables in 'auth' schema
+-- Allow 'api_user' to ACCESS tables in 'auth' schema
 GRANT USAGE ON SCHEMA auth TO api_user;
 
 -- Ensure that for any NEW table created by 'auth_user' in 'auth' schema,
--- 'api_user' automatically gets SELECT permission.
+-- 'api_user' automatically gets ALL permissions.
 ALTER DEFAULT PRIVILEGES FOR ROLE auth_user IN SCHEMA auth
-GRANT SELECT ON TABLES TO api_user;
+GRANT ALL PRIVILEGES ON TABLES TO api_user;
+ALTER DEFAULT PRIVILEGES FOR ROLE auth_user IN SCHEMA auth
+GRANT ALL PRIVILEGES ON SEQUENCES TO api_user;
+
+-- Ensure that for any NEW table created by the current user (postgres) in 'auth' schema,
+-- 'api_user' automatically gets ALL permissions.
+ALTER DEFAULT PRIVILEGES IN SCHEMA auth
+GRANT ALL PRIVILEGES ON TABLES TO api_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA auth
+GRANT ALL PRIVILEGES ON SEQUENCES TO api_user;
+
+-- Ensure auth_user has access to tables created by postgres
+ALTER DEFAULT PRIVILEGES IN SCHEMA auth
+GRANT ALL PRIVILEGES ON TABLES TO auth_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA auth
+GRANT ALL PRIVILEGES ON SEQUENCES TO auth_user;

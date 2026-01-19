@@ -34,3 +34,6 @@ check:
 fmt:
 	cargo fmt
 	pnpm turbo fmt
+
+migrate:
+	./infra/pg/run-migrations.sh
