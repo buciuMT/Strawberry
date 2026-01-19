@@ -1,0 +1,12 @@
+{
+  "extends": ["@strawberry/tsconfig/react.json"],
+  "compilerOptions": {
+    "types": ["vite/client", "@strawberry/theme/types/icons"],
+
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./src/*"]
+    },
+    "strictNullChecks": true
+  }
+}
