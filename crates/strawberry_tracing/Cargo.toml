@@ -1,0 +1,24 @@
+[package]
+name = "strawberry_tracing"
+version = "0.0.1"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+description.workspace = true
+
+[lib]
+workspace = true
+doctest = true
+
+[dependencies]
+axum.workspace = true
+futures-util = "0.3.31"
+http-body = "1.0.1"
+opentelemetry.workspace = true
+pin-project = "1.1.10"
+tower = "0.5.2"
+tracing.workspace = true
+tracing-opentelemetry.workspace = true
+uuid = { version = "1.19.0", features = ["v7"] }
