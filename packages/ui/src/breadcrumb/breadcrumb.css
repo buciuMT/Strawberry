@@ -1,0 +1,57 @@
+@layer components {
+  .strawberry-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: --spacing(1.5);
+
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+
+    overflow-wrap: break-word;
+
+    @media (min-width: 40rem) {
+      gap: --spacing(2.5);
+    }
+  }
+
+  .strawberry-breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1.5);
+  }
+
+  .strawberry-breadcrumb-link {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+
+    @media(hover: hover) {
+      &:hover {
+        color: var(--text-surface-contrast);
+      }
+    }
+  }
+
+  .strawberry-breadcrumb-page {
+    font-weight: 400;
+    color: var(--foreground);
+  }
+
+  .strawberry-breadcrumb-separator {
+    opacity: 0.8;
+
+    & > svg {
+      width: --spacing(4);
+      height: --spacing(4);
+    }
+  }
+
+  .strawberry-breadcrumb-ellipsis {
+    & > svg {
+      width: --spacing(4);
+      height: --spacing(4);
+    }
+  }
+}

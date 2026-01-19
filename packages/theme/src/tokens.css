@@ -1,0 +1,95 @@
+:root {
+  --spacing: 0.25rem;
+
+  --background: var(--surface-1);
+  --foreground: var(--surface-11);
+
+  --card: var(--surface-surface);
+  --card-foreground: var(--surface-11);
+
+  --popover: var(--surface-surface);
+  --popover-foreground: var(--surface-12);
+
+  --primary: var(--surface-3);
+  --primary-hover: var(--surface-4);
+  --primary-active: var(--surface-5);
+  --primary-foreground: var(--surface-12);
+
+  --secondary: var(--surface-a12);
+  --secondary-hover: var(--surface-11);
+  --secondary-active: var(--surface-a10);
+  --secondary-foreground: var(--surface-1);
+
+  --muted: var(--surface-2);
+  --muted-foreground: var(--surface-11);
+
+  --accent: var(--accent-9);
+  --accent-hover: var(--accent-8);
+  --accent-active: var(--accent-7);
+  --accent-foreground: var(--accent-contrast);
+
+  --destructive: var(--danger-9);
+  --destructive-hover: var(--danger-8);
+  --destructive-active: var(--danger-7);
+  --destructive-foreground: var(--danger-12);
+
+  --border: var(--surface-6);
+  --input: var(--surface-6);
+  --ring: var(--accent-a7);
+
+  --text-surface: oklch(from var(--surface-12) l c h / 0.8);
+  --text-surface-contrast: var(--surface-12);
+  --text-accent: var(--accent-11);
+  --text-accent-contrast: var(--accent-12);
+
+
+  --ring-focus:
+    0 0 0 1px var(--ring),
+    0 0 0 3px oklch(from var(--ring) l c h / 0.24);
+  --ring-destructive:
+    0 0 0 1px var(--danger-8),
+    0 0 0 3px oklch(from var(--danger-8) l c h / 0.24);
+
+  --shadow: var(--surface-9);
+
+  --shadow-2xs: 0 1px oklch(from var(--shadow) l c h / 0.05);
+  --shadow-xs: 0 1px 2px 0 oklch(from var(--shadow) l c h / 0.05);
+  --shadow-sm:
+      0 1px 3px 0 oklch(from var(--shadow) l c h / 0.1),
+      0 1px 2px -1px oklch(from var(--shadow) l c h / 0.1);
+  --shadow-md:
+      0 4px 6px -1px oklch(from var(--shadow) l c h / 0.1),
+      0 2px 4px -2px oklch(from var(--shadow) l c h / 0.1);
+  --shadow-lg:
+      0 10px 15px -3px oklch(from var(--shadow) l c h / 0.1),
+      0 4px 6px -4px oklch(from var(--shadow) l c h / 0.1);
+  --shadow-xl:
+      0 20px 25px -5px oklch(from var(--shadow) l c h / 0.1),
+      0 8px 10px -6px oklch(from var(--shadow) l c h / 0.1);
+  --shadow-2xl: 0 25px 50px -12px oklch(from var(--shadow) l c h / 0.25);
+}
+
+:root {
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.75rem;
+  --text-5xl: 2.25rem;
+  --text-6xl: 3.75rem;
+
+  --leading-sm: 1.25;
+  --leading-md: 1.5;
+  --leading-lg: 1.875;
+  --leading-xl: 2.5;
+
+  --font-sans:
+    "Overused Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "Ioskeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}

@@ -1,0 +1,75 @@
+@layer components {
+  .strawberry-empty-root {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(6);
+
+    min-width: 0;
+
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-xl);
+
+
+    text-align: center;
+    text-wrap: balance;
+
+    padding: --spacing(6);
+    @media (min-width: 48rem) {
+      padding: --spacing(12);
+    }
+  }
+
+  .strawberry-empty-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: var(--container-sm);
+  }
+
+  .strawberry-empty-media {
+    position: relative;
+    margin-bottom: --spacing(6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+  }
+
+  .strawberry-empty-description {
+    [data-slot=empty-title]+& {
+      margin-top: --spacing(1);
+    }
+
+    & > a {
+      text-decoration-line: underline;
+      text-underline-offset: 4px;
+
+      &:hover {
+        color: var(--primary);
+      }
+    }
+  }
+
+  .strawberry-empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: --spacing(4);
+
+    width: 100%;
+    min-width: 0;
+    max-width: var(--container-sm);
+
+    font-size: var(--text-sm);
+    text-wrap: balance;
+  }
+}

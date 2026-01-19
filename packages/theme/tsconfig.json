@@ -1,0 +1,8 @@
+{
+  "extends": [
+    "@strawberry/tsconfig/base.json"
+  ],
+  "compilerOptions": {
+    "strictNullChecks": true
+  }
+}

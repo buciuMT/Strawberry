@@ -1,0 +1,78 @@
+@layer components {
+  .strawberry-accordion-item {
+    &:not(:last-child) {
+      border-bottom-width: 1px;
+    }
+  }
+
+  .strawberry-accordion-header {
+    display: flex;
+  }
+
+  .strawberry-accordion-trigger {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: --spacing(4);
+    padding-block: --spacing(4);
+
+    text-align: left;
+    font-weight: 500;
+    font-size: var(--text-sm);
+
+    cursor: pointer;
+    outline: none;
+    border-radius: var(--radius-md);
+
+    transition: all 0.2s ease;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    &:disabled, &[data-disabled] {
+      pointer-events: none;
+      opacity: 0.64;
+    }
+
+    & > svg {
+      transition: transform 0.2s ease;
+    }
+
+    &[data-panel-open] > svg {
+      transform: rotate(180deg);
+    }
+
+    & svg {
+      width: --spacing(4);
+      height: --spacing(4);
+      flex-shrink: 0;
+
+      pointer-events: none;
+      opacity: 0.8;
+
+      transform: translateY(--spacing(0.5));
+      transition: transform 200ms ease-in-out;
+    }
+  }
+
+  .strawberry-accordion-panel {
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    height: var(--accordion-panel-height);
+
+    overflow: hidden;
+
+    transition: height 200ms ease-in-out;
+    &[data-starting-style], &[data-ending-style] {
+      height: 0;
+    }
+
+    > div {
+      padding-block-start: 0;
+      padding-block-end: --spacing(4);
+    }
+  }
+}

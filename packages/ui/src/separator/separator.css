@@ -1,0 +1,20 @@
+@layer components {
+  .strawberry-separator {
+    flex-shrink: 0;
+
+    background: var(--border);
+
+    &:where(:not([data-orientation]), [data-orientation="horizontal"]) {
+      height: 1px;
+      width: 100%;
+    }
+
+    &:where(:not([data-orientation]), [data-orientation="vertical"]) {
+      width: 1px;
+
+      &:not(*:is([class^='h-'])):not(*:is([class*=' h-'])) {
+        align-self: stretch;
+      }
+    }
+  }
+}

@@ -1,0 +1,1198 @@
+[data-theme="light"] {
+  /* DANGER */
+  --danger-1: oklch(99.4% 0.0031 25.1);
+  --danger-2: oklch(98.3% 0.0082 25.1);
+  --danger-3: oklch(95.6% 0.0212 25.1);
+  --danger-4: oklch(92.8% 0.0475 25.1);
+  --danger-5: oklch(89.6% 0.0624 25.1);
+  --danger-6: oklch(85.6% 0.0754 25.1);
+  --danger-7: oklch(80.7% 0.0907 25.1);
+  --danger-8: oklch(74.4% 0.1147 25.1);
+  --danger-9: oklch(64% 0.195 25.1);
+  --danger-10: oklch(59.9% 0.1968 25.1);
+  --danger-11: oklch(55.9% 0.195 25.1);
+  --danger-12: oklch(34% 0.1055 25.1);
+
+  --danger-a1: color(display-p3 0.6745 0.0235 0.0235 / 0.012);
+  --danger-a2: color(display-p3 0.8784 0.1451 0.0196 / 0.032);
+  --danger-a3: color(display-p3 0.8588 0.1059 0.0078 / 0.083);
+  --danger-a4: color(display-p3 0.8471 0.1294 0.0039 / 0.153);
+  --danger-a5: color(display-p3 0.8549 0.1137 0.0039 / 0.212);
+  --danger-a6: color(display-p3 0.8431 0.102 0.0039 / 0.275);
+  --danger-a7: color(display-p3 0.7725 0.0902 0.0039 / 0.357);
+  --danger-a8: color(display-p3 0.7294 0.0784 0.0039 / 0.459);
+  --danger-a9: color(display-p3 0.7804 0.0431 0 / 0.679);
+  --danger-a10: color(display-p3 0.7255 0.0275 0 / 0.73);
+  --danger-a11: color(display-p3 0.6706 0.0196 0 / 0.773);
+  --danger-a12: color(display-p3 0.2784 0.0118 0 / 0.887);
+
+  --danger-contrast: #fff;
+  --danger-surface: color(display-p3 0.9961 0.9647 0.9608 / 0.8);
+  --danger-indicator: oklch(64% 0.195 25.1);
+  --danger-track: oklch(64% 0.195 25.1);
+
+  /* INFO */
+  --info-1: oklch(99.4% 0.0015 266.8);
+  --info-2: oklch(98.3% 0.008 266.8);
+  --info-3: oklch(96.1% 0.0172 266.8);
+  --info-4: oklch(93.5% 0.0338 266.8);
+  --info-5: oklch(90.3% 0.0512 266.8);
+  --info-6: oklch(86.3% 0.0714 266.8);
+  --info-7: oklch(80.7% 0.0869 266.8);
+  --info-8: oklch(73% 0.1134 266.8);
+  --info-9: oklch(54.3% 0.1913 266.8);
+  --info-10: oklch(49.7% 0.1729 266.8);
+  --info-11: oklch(51% 0.1729 266.8);
+  --info-12: oklch(31.3% 0.0856 266.8);
+
+  --info-a1: color(display-p3 0.0196 0.0196 0.5098 / 0.008);
+  --info-a2: color(display-p3 0.0196 0.2667 0.8784 / 0.032);
+  --info-a3: color(display-p3 0.0078 0.2392 0.8863 / 0.067);
+  --info-a4: color(display-p3 0.0039 0.3059 0.9373 / 0.118);
+  --info-a5: color(display-p3 0.0039 0.2784 0.9333 / 0.173);
+  --info-a6: color(display-p3 0.0039 0.2471 0.9373 / 0.244);
+  --info-a7: color(display-p3 0.0039 0.2314 0.8706 / 0.33);
+  --info-a8: color(display-p3 0.0039 0.2039 0.8078 / 0.448);
+  --info-a9: color(display-p3 0 0.1529 0.7725 / 0.726);
+  --info-a10: color(display-p3 0 0.1294 0.6549 / 0.761);
+  --info-a11: color(display-p3 0 0.1333 0.6667 / 0.746);
+  --info-a12: color(display-p3 0 0.0588 0.251 / 0.871);
+
+  --info-contrast: #fff;
+  --info-surface: color(display-p3 0.9608 0.9725 1 / 0.8);
+  --info-indicator: oklch(54.3% 0.1913 266.8);
+  --info-track: oklch(54.3% 0.1913 266.8);
+
+  /* SUCCESS */
+  --success-1: oklch(94.5% 0.0073 152);
+  --success-2: oklch(93% 0.0126 152);
+  --success-3: oklch(90.5% 0.0319 152);
+  --success-4: oklch(87.4% 0.0509 152);
+  --success-5: oklch(83.8% 0.0728 152);
+  --success-6: oklch(79.1% 0.0983 152);
+  --success-7: oklch(72.9% 0.1308 152);
+  --success-8: oklch(64.4% 0.179 152);
+  --success-9: oklch(71.6% 0.179 152);
+  --success-10: oklch(67.9% 0.179 152);
+  --success-11: oklch(45.7% 0.1785 152);
+  --success-12: oklch(32.7% 0.0736 152);
+
+  --success-a1: color(display-p3 0 0.6275 0.3098 / 0.025);
+  --success-a2: color(display-p3 0.0157 0.5137 0.2235 / 0.055);
+  --success-a3: color(display-p3 0.0078 0.5608 0.102 / 0.113);
+  --success-a4: color(display-p3 0.0078 0.5725 0.0863 / 0.18);
+  --success-a5: color(display-p3 0.0039 0.5686 0.102 / 0.263);
+  --success-a6: color(display-p3 0.0039 0.5451 0.0902 / 0.363);
+  --success-a7: color(display-p3 0 0.5412 0.102 / 0.5);
+  --success-a8: color(display-p3 0 0.5216 0.098 / 0.684);
+  --success-a9: color(display-p3 0 0.6275 0.1373 / 0.613);
+  --success-a10: color(display-p3 0 0.5804 0.1294 / 0.663);
+  --success-a11: color(display-p3 0 0.298 0.0157 / 0.809);
+  --success-a12: color(display-p3 0 0.1451 0.0275 / 0.875);
+
+  --success-contrast: #fff;
+  --success-surface: color(display-p3 0.8824 0.9137 0.8824 / 0.8);
+  --success-indicator: oklch(71.6% 0.179 152);
+  --success-track: oklch(71.6% 0.179 152);
+
+  /* WARNING */
+  --warning-1: oklch(98.4% 0.0023 103);
+  --warning-2: oklch(97.6% 0.0202 103);
+  --warning-3: oklch(95.8% 0.0576 103);
+  --warning-4: oklch(93.3% 0.0876 103);
+  --warning-5: oklch(90.6% 0.112 103);
+  --warning-6: oklch(86.8% 0.1039 103);
+  --warning-7: oklch(81.3% 0.1025 103);
+  --warning-8: oklch(74.4% 0.118 103);
+  --warning-9: oklch(84.1% 0.1494 103);
+  --warning-10: oklch(81% 0.1411 103);
+  --warning-11: oklch(55.5% 0.1209 103);
+  --warning-12: oklch(35.2% 0.0408 103);
+
+  --warning-a1: color(display-p3 0.0157 0.6588 0.0078 / 0.012);
+  --warning-a2: color(display-p3 0.7647 0.8118 0.0078 / 0.068);
+  --warning-a3: color(display-p3 0.8706 0.8196 0.0039 / 0.188);
+  --warning-a4: color(display-p3 0.851 0.7882 0.0039 / 0.299);
+  --warning-a5: color(display-p3 0.8196 0.7647 0.0039 / 0.407);
+  --warning-a6: color(display-p3 0.7137 0.6588 0.0039 / 0.431);
+  --warning-a7: color(display-p3 0.6039 0.5569 0.0039 / 0.495);
+  --warning-a8: color(display-p3 0.5608 0.5098 0 / 0.63);
+  --warning-a9: color(display-p3 0.7725 0.702 0 / 0.61);
+  --warning-a10: color(display-p3 0.7059 0.6392 0 / 0.622);
+  --warning-a11: color(display-p3 0.4196 0.3725 0 / 0.861);
+  --warning-a12: color(display-p3 0.1137 0.1059 0 / 0.853);
+
+  --warning-contrast: #25220a;
+  --warning-surface: color(display-p3 0.9725 0.9725 0.902 / 0.8);
+  --warning-indicator: oklch(84.1% 0.1494 103);
+  --warning-track: oklch(84.1% 0.1494 103);
+}
+
+[data-theme="dark"] {
+  /* DANGER */
+  --danger-1: oklch(19.1% 0.0132 25.1);
+  --danger-2: oklch(20.6% 0.0209 25.1);
+  --danger-3: oklch(25.1% 0.0632 25.1);
+  --danger-4: oklch(28.9% 0.0952 25.1);
+  --danger-5: oklch(33.2% 0.1059 25.1);
+  --danger-6: oklch(38.2% 0.1104 25.1);
+  --danger-7: oklch(45% 0.1194 25.1);
+  --danger-8: oklch(54.3% 0.1452 25.1);
+  --danger-9: oklch(64% 0.195 25.1);
+  --danger-10: oklch(59.9% 0.195 25.1);
+  --danger-11: oklch(78.4% 0.1631 25.1);
+  --danger-12: oklch(90.2% 0.0519 25.1);
+
+  --danger-a1: color(display-p3 0.9725 0 0 / 0.022);
+  --danger-a2: color(display-p3 0.9922 0.0784 0 / 0.043);
+  --danger-a3: color(display-p3 1 0.1059 0.0549 / 0.145);
+  --danger-a4: color(display-p3 1 0.098 0.0784 / 0.23);
+  --danger-a5: color(display-p3 1 0.2 0.1608 / 0.294);
+  --danger-a6: color(display-p3 1 0.3137 0.2706 / 0.366);
+  --danger-a7: color(display-p3 0.9961 0.4039 0.3529 / 0.469);
+  --danger-a8: color(display-p3 1 0.4353 0.3922 / 0.63);
+  --danger-a9: color(display-p3 1 0.4039 0.3686 / 0.839);
+  --danger-a10: color(display-p3 1 0.3569 0.3333 / 0.779);
+  --danger-a11: color(display-p3 1 0.6196 0.5765 / 0.937);
+  --danger-a12: color(display-p3 0.9961 0.851 0.8275 / 0.971);
+
+  --danger-contrast: #fff;
+  --danger-surface: color(display-p3 0.1569 0.0784 0.0706 / 0.5);
+  --danger-indicator: oklch(64% 0.195 25.1);
+  --danger-track: oklch(64% 0.195 25.1);
+
+  /* INFO */
+  --info-1: oklch(17.8% 0.0247 266.8);
+  --info-2: oklch(20.7% 0.0302 266.8);
+  --info-3: oklch(27.1% 0.0694 266.8);
+  --info-4: oklch(31.8% 0.0933 266.8);
+  --info-5: oklch(36.1% 0.1046 266.8);
+  --info-6: oklch(40.4% 0.1106 266.8);
+  --info-7: oklch(45% 0.1203 266.8);
+  --info-8: oklch(50.3% 0.1373 266.8);
+  --info-9: oklch(54.3% 0.1913 266.8);
+  --info-10: oklch(49.7% 0.1373 266.8);
+  --info-11: oklch(77.7% 0.1234 266.8);
+  --info-12: oklch(91.1% 0.0428 266.8);
+
+  --info-a1: color(display-p3 0 0.0706 0.9804 / 0.043);
+  --info-a2: color(display-p3 0.1176 0.3608 1 / 0.08);
+  --info-a3: color(display-p3 0.2275 0.4039 1 / 0.223);
+  --info-a4: color(display-p3 0.2627 0.4196 1 / 0.324);
+  --info-a5: color(display-p3 0.302 0.451 1 / 0.4);
+  --info-a6: color(display-p3 0.3451 0.4902 1 / 0.467);
+  --info-a7: color(display-p3 0.3725 0.5098 1 / 0.547);
+  --info-a8: color(display-p3 0.3843 0.5255 1 / 0.652);
+  --info-a9: color(display-p3 0.3176 0.451 1 / 0.824);
+  --info-a10: color(display-p3 0.3843 0.5176 1 / 0.643);
+  --info-a11: color(display-p3 0.6196 0.7216 1 / 0.975);
+  --info-a12: color(display-p3 0.8549 0.898 1 / 0.988);
+
+  --info-contrast: #fff;
+  --info-surface: color(display-p3 0.0706 0.1098 0.2118 / 0.5);
+  --info-indicator: oklch(54.3% 0.1913 266.8);
+  --info-track: oklch(54.3% 0.1913 266.8);
+
+  /* SUCCESS */
+  --success-1: oklch(19.9% 0.0174 152);
+  --success-2: oklch(21.6% 0.0174 152);
+  --success-3: oklch(27% 0.0369 152);
+  --success-4: oklch(32% 0.0643 152);
+  --success-5: oklch(36.7% 0.0763 152);
+  --success-6: oklch(41.7% 0.0888 152);
+  --success-7: oklch(46.8% 0.1028 152);
+  --success-8: oklch(52.4% 0.1198 152);
+  --success-9: oklch(71.6% 0.179 152);
+  --success-10: oklch(67.9% 0.179 152);
+  --success-11: oklch(78% 0.1749 152);
+  --success-12: oklch(91.1% 0.096 152);
+
+  --success-a1: color(display-p3 0 0.9608 0 / 0.009);
+  --success-a2: color(display-p3 0.0863 0.9922 0.5255 / 0.026);
+  --success-a3: color(display-p3 0.3882 0.9922 0.549 / 0.091);
+  --success-a4: color(display-p3 0.3294 0.9961 0.4941 / 0.159);
+  --success-a5: color(display-p3 0.3922 1 0.5412 / 0.219);
+  --success-a6: color(display-p3 0.4275 1 0.5647 / 0.288);
+  --success-a7: color(display-p3 0.451 1 0.5725 / 0.357);
+  --success-a8: color(display-p3 0.4667 1 0.5804 / 0.434);
+  --success-a9: color(display-p3 0.4706 1 0.5843 / 0.726);
+  --success-a10: color(display-p3 0.4314 1 0.5608 / 0.674);
+  --success-a11: color(display-p3 0.5412 1 0.6275 / 0.812);
+  --success-a12: color(display-p3 0.7843 1 0.8157 / 0.949);
+
+  --success-contrast: #fff;
+  --success-surface: color(display-p3 0.0784 0.1333 0.0941 / 0.5);
+  --success-indicator: oklch(71.6% 0.179 152);
+  --success-track: oklch(71.6% 0.179 152);
+
+  /* WARNING */
+  --warning-1: oklch(19.1% 0.0195 103);
+  --warning-2: oklch(21.4% 0.0255 103);
+  --warning-3: oklch(26.1% 0.07 103);
+  --warning-4: oklch(29.4% 0.1041 103);
+  --warning-5: oklch(33.4% 0.1186 103);
+  --warning-6: oklch(38.5% 0.1161 103);
+  --warning-7: oklch(45.2% 0.1213 103);
+  --warning-8: oklch(53.5% 0.1426 103);
+  --warning-9: oklch(91.4% 0.112 103);
+  --warning-10: oklch(88.4% 0.112 103);
+  --warning-11: oklch(90% 0.1426 103);
+  --warning-12: oklch(94.1% 0.112 103);
+
+  --warning-a1: color(display-p3 0.9529 0.0784 0 / 0.009);
+  --warning-a2: color(display-p3 0.9961 0.8667 0 / 0.03);
+  --warning-a3: color(display-p3 1 0.7882 0 / 0.094);
+  --warning-a4: color(display-p3 1 0.8235 0 / 0.132);
+  --warning-a5: color(display-p3 1 0.8471 0 / 0.179);
+  --warning-a6: color(display-p3 1 0.8863 0.0314 / 0.239);
+  --warning-a7: color(display-p3 0.9961 0.8863 0.1255 / 0.324);
+  --warning-a8: color(display-p3 1 0.902 0.1961 / 0.435);
+  --warning-a9: color(display-p3 1 0.9686 0.6353 / 0.928);
+  --warning-a10: color(display-p3 1 0.9647 0.6196 / 0.886);
+  --warning-a11: color(display-p3 0.9961 0.949 0.5137 / 0.924);
+  --warning-a12: color(display-p3 1 0.9647 0.6471 / 0.966);
+
+  --warning-contrast: #25220a;
+  --warning-surface: color(display-p3 0.1333 0.1255 0.0235 / 0.5);
+  --warning-indicator: oklch(91.4% 0.112 103);
+  --warning-track: oklch(91.4% 0.112 103);
+}
+
+[data-palette="coffee"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(99.2% 0.0025 43.3);
+    --accent-2: oklch(98% 0.013 43.3);
+    --accent-3: oklch(95.7% 0.0314 43.3);
+    --accent-4: oklch(92.1% 0.0697 43.3);
+    --accent-5: oklch(89.1% 0.0921 43.3);
+    --accent-6: oklch(85.6% 0.0971 43.3);
+    --accent-7: oklch(80.5% 0.1016 43.3);
+    --accent-8: oklch(74.5% 0.1207 43.3);
+    --accent-9: oklch(59.7% 0.175 43.3);
+    --accent-10: oklch(55.4% 0.175 43.3);
+    --accent-11: oklch(58.8% 0.175 43.3);
+    --accent-12: oklch(35% 0.0656 43.3);
+
+    --accent-a1: color(display-p3 0.7569 0.2667 0.0235 / 0.016);
+    --accent-a2: color(display-p3 0.8471 0.3098 0.0039 / 0.051);
+    --accent-a3: color(display-p3 0.902 0.3686 0.0039 / 0.118);
+    --accent-a4: color(display-p3 0.898 0.3294 0.0039 / 0.228);
+    --accent-a5: color(display-p3 0.898 0.3255 0.0039 / 0.302);
+    --accent-a6: color(display-p3 0.8941 0.3137 0.0039 / 0.365);
+    --accent-a7: color(display-p3 0.8314 0.2706 0.0039 / 0.44);
+    --accent-a8: color(display-p3 0.7725 0.251 0 / 0.55);
+    --accent-a9: color(display-p3 0.7176 0.2471 0 / 0.859);
+    --accent-a10: color(display-p3 0.6627 0.2078 0 / 0.883);
+    --accent-a11: color(display-p3 0.7059 0.2392 0 / 0.867);
+    --accent-a12: color(display-p3 0.2196 0.0706 0 / 0.875);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 1 0.9569 0.9373 / 0.8);
+    --accent-indicator: oklch(59.7% 0.175 43.3);
+    --accent-track: oklch(59.7% 0.175 43.3);
+
+    /* SURFACE */
+    --surface-1:oklch(99.2% 0.0025 43.3);
+    --surface-2: oklch(97.2% 0.018 59.4);
+    --surface-3: oklch(94.4% 0.018 59.4);
+    --surface-4: oklch(91.9% 0.0133 59.4);
+    --surface-5: oklch(89.7% 0.018 59.4);
+    --surface-6: oklch(87.2% 0.0067 59.4);
+    --surface-7: oklch(83.9% 0.0149 59.4);
+    --surface-8: oklch(77.9% 0.018 59.4);
+    --surface-9: oklch(63.1% 0.0149 59.4);
+    --surface-10: oklch(59.6% 0.018 59.4);
+    --surface-11: oklch(49.1% 0.012 59.4);
+    --surface-12: oklch(24.3% 0.0047 59.4);
+
+    --surface-a1: color(display-p3 1 0.5804 0.0078 / 0.048);
+    --surface-a2: color(display-p3 0.9373 0.4392 0.0078 / 0.064);
+    --surface-a3: color(display-p3 0.6039 0.2824 0.0039 / 0.1);
+    --surface-a4: color(display-p3 0.3098 0.1412 0.0078 / 0.12);
+    --surface-a5: color(display-p3 0.3843 0.1804 0.0039 / 0.16);
+    --surface-a6: color(display-p3 0.0863 0.0549 0.0078 / 0.168);
+    --surface-a7: color(display-p3 0.2078 0.0941 0.0078 / 0.228);
+    --surface-a8: color(display-p3 0.1922 0.0784 0.0039 / 0.311);
+    --surface-a9: color(display-p3 0.098 0.0392 0.0039 / 0.483);
+    --surface-a10: color(display-p3 0.102 0.051 0 / 0.53);
+    --surface-a11: color(display-p3 0.0549 0.0235 0 / 0.638);
+    --surface-a12: color(display-p3 0.0118 0.0039 0 / 0.881);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: oklch(98.4% 0.0025 43.3);
+    --surface-indicator: oklch(63.1% 0.0149 59.4);
+    --surface-track: oklch(63.1% 0.0149 59.4);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(19.1% 0.0106 43.3);
+    --accent-2: oklch(20.9% 0.0151 43.3);
+    --accent-3: oklch(25.4% 0.0491 43.3);
+    --accent-4: oklch(29.1% 0.0786 43.3);
+    --accent-5: oklch(33.2% 0.0877 43.3);
+    --accent-6: oklch(38% 0.0898 43.3);
+    --accent-7: oklch(44.7% 0.0964 43.3);
+    --accent-8: oklch(53.8% 0.1175 43.3);
+    --accent-9: oklch(59.7% 0.175 43.3);
+    --accent-10: oklch(55.4% 0.175 43.3);
+    --accent-11: oklch(78.4% 0.1478 43.3);
+    --accent-12: oklch(89.9% 0.0421 43.3);
+
+    --accent-a1: color(display-p3 0.9843 0 0 / 0.013);
+    --accent-a2: color(display-p3 0.9843 0.2824 0 / 0.039);
+    --accent-a3: color(display-p3 1 0.2941 0 / 0.128);
+    --accent-a4: color(display-p3 1 0.2706 0 / 0.205);
+    --accent-a5: color(display-p3 1 0.349 0.0353 / 0.264);
+    --accent-a6: color(display-p3 1 0.4471 0.1765 / 0.332);
+    --accent-a7: color(display-p3 1 0.5137 0.2902 / 0.426);
+    --accent-a8: color(display-p3 0.9961 0.5451 0.3294 / 0.571);
+    --accent-a9: color(display-p3 1 0.451 0.1647 / 0.737);
+    --accent-a10: color(display-p3 1 0.4118 0.1373 / 0.677);
+    --accent-a11: color(display-p3 1 0.6471 0.4627 / 0.941);
+    --accent-a12: color(display-p3 1 0.8863 0.8392 / 0.941);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.149 0.0941 0.0706 / 0.5);
+    --accent-indicator: oklch(59.7% 0.175 43.3);
+    --accent-track: oklch(59.7% 0.175 43.3);
+
+    /* SURFACE */
+    --surface-1: oklch(19.6% 0.0 0deg);
+    --surface-2: oklch(22.6% 0.0038 59.39);
+    --surface-3: oklch(26.1% 0.0055 59.39);
+    --surface-4: oklch(28.7% 0.0063 59.39);
+    --surface-5: oklch(31.5% 0.0078 59.39);
+    --surface-6: oklch(35% 0.0101 59.39);
+    --surface-7: oklch(40.1% 0.0117 59.39);
+    --surface-8: oklch(49% 0.0117 59.39);
+    --surface-9: oklch(53.5% 0.0117 59.39);
+    --surface-10: oklch(58.1% 0.0117 59.39);
+    --surface-11: oklch(76.7% 0.0117 59.39);
+    --surface-12: oklch(94.8% 0.0046 59.39);
+
+    --surface-a1: color(display-p3 0.8706 0.0863 0 / 0.005);
+    --surface-a2: color(display-p3 0.9804 0.7569 0.6431 / 0.035);
+    --surface-a3: color(display-p3 0.9961 0.8902 0.7843 / 0.073);
+    --surface-a4: color(display-p3 0.9961 0.9176 0.8353 / 0.099);
+    --surface-a5: color(display-p3 1 0.9098 0.8196 / 0.133);
+    --surface-a6: color(display-p3 0.9961 0.8863 0.7961 / 0.176);
+    --surface-a7: color(display-p3 1 0.9137 0.8471 / 0.236);
+    --surface-a8: color(display-p3 1 0.9333 0.8863 / 0.342);
+    --surface-a9: color(display-p3 1 0.949 0.898 / 0.394);
+    --surface-a10: color(display-p3 1 0.949 0.9137 / 0.453);
+    --surface-a11: color(display-p3 1 0.9686 0.9412 / 0.697);
+    --surface-a12: color(display-p3 1 0.9922 0.9843 / 0.932);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(53.5% 0.0117 59.39);
+    --surface-track: oklch(53.5% 0.0117 59.39);
+  }
+}
+
+[data-palette="strawberry"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(93.9% 0.0037 26.29);
+    --accent-2: oklch(92.5% 0.0094 26.29);
+    --accent-3: oklch(89.3% 0.0249 26.29);
+    --accent-4: oklch(86.1% 0.0555 26.29);
+    --accent-5: oklch(82.5% 0.073 26.29);
+    --accent-6: oklch(78.2% 0.0884 26.29);
+    --accent-7: oklch(72.9% 0.1066 26.29);
+    --accent-8: oklch(66.4% 0.1347 26.29);
+    --accent-9: oklch(65.3% 0.2282 26.29);
+    --accent-10: oklch(61.3% 0.2282 26.29);
+    --accent-11: oklch(48.2% 0.2282 26.29);
+    --accent-12: oklch(34.1% 0.1197 26.29);
+
+    --accent-a1: color(display-p3 0.0118 0.8275 0.9216 / 0.041);
+    --accent-a2: color(display-p3 0.0078 0.3137 0.3098 / 0.045);
+    --accent-a3: color(display-p3 0.3882 0.098 0.0118 / 0.095);
+    --accent-a4: color(display-p3 0.749 0.1176 0.0039 / 0.18);
+    --accent-a5: color(display-p3 0.7647 0.1137 0.0039 / 0.253);
+    --accent-a6: color(display-p3 0.7098 0.098 0.0039 / 0.334);
+    --accent-a7: color(display-p3 0.6784 0.0824 0.0039 / 0.424);
+    --accent-a8: color(display-p3 0.6667 0.0784 0 / 0.548);
+    --accent-a9: color(display-p3 0.8902 0.0471 0 / 0.701);
+    --accent-a10: color(display-p3 0.8235 0.0314 0 / 0.753);
+    --accent-a11: color(display-p3 0.6275 0.0431 0 / 0.898);
+    --accent-a12: color(display-p3 0.3137 0.0118 0 / 0.902);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.9137 0.8863 0.8824 / 0.8);
+    --accent-indicator: oklch(65.3% 0.2282 26.29);
+    --accent-track: oklch(65.3% 0.2282 26.29);
+
+    /* SURFACE */
+    --surface-1: oklch(95% 0.0142 22.8deg);
+    --surface-2: oklch(92.4% 0.0208 19.65);
+    --surface-3: oklch(89.3% 0.0337 19.65);
+    --surface-4: oklch(86.6% 0.0488 19.65);
+    --surface-5: oklch(83.9% 0.0527 19.65);
+    --surface-6: oklch(81.2% 0.0688 19.65);
+    --surface-7: oklch(77.5% 0.0854 19.65);
+    --surface-8: oklch(71.2% 0.107 19.65);
+    --surface-9: oklch(56% 0.1441 19.65);
+    --surface-10: oklch(52.4% 0.1331 19.65);
+    --surface-11: oklch(42.1% 0.1068 19.65);
+    --surface-12: oklch(24.4% 0.1277 19.65);
+
+    --surface-a1: color(display-p3 0.5294 0.051 0.0471 / 0.018);
+    --surface-a2: color(display-p3 0.5098 0.102 0.0078 / 0.043);
+    --surface-a3: color(display-p3 0.6078 0.0039 0.0392 / 0.098);
+    --surface-a4: color(display-p3 0.6784 0.0353 0.0039 / 0.15);
+    --surface-a5: color(display-p3 0.5961 0.0275 0.0039 / 0.193);
+    --surface-a6: color(display-p3 0.651 0.0235 0.0039 / 0.248);
+    --surface-a7: color(display-p3 0.6471 0.0039 0.0039 / 0.308);
+    --surface-a8: color(display-p3 0.6157 0.0078 0.0039 / 0.415);
+    --surface-a9: color(display-p3 0.5255 0 0.0235 / 0.656);
+    --surface-a10: color(display-p3 0.4588 0 0.0235 / 0.686);
+    --surface-a11: color(display-p3 0.3059 0 0.0039 / 0.771);
+    --surface-a12: color(display-p3 0.2392 0 0.0078 / 0.971);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(56% 0.1441 19.65);
+    --surface-track: oklch(56% 0.1441 19.65);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(12.6% 0.0153 26.29);
+    --accent-2: oklch(19.5% 0.0238 26.29);
+    --accent-3: oklch(24.6% 0.0727 26.29);
+    --accent-4: oklch(28.7% 0.1102 26.29);
+    --accent-5: oklch(33% 0.1227 26.29);
+    --accent-6: oklch(38.1% 0.1276 26.29);
+    --accent-7: oklch(44.9% 0.138 26.29);
+    --accent-8: oklch(54.2% 0.1678 26.29);
+    --accent-9: oklch(65.3% 0.2282 26.29);
+    --accent-10: oklch(61.3% 0.2282 26.29);
+    --accent-11: oklch(78.4% 0.1909 26.29);
+    --accent-12: oklch(90.1% 0.0597 26.29);
+
+    --accent-a1: color(display-p3 0 0.9843 0.9804 / 0.016);
+    --accent-a2: color(display-p3 0.6627 1 0.9373 / 0.067);
+    --accent-a3: color(display-p3 1 0.4314 0.3765 / 0.157);
+    --accent-a4: color(display-p3 1 0.2118 0.2078 / 0.246);
+    --accent-a5: color(display-p3 1 0.2667 0.2392 / 0.314);
+    --accent-a6: color(display-p3 1 0.3569 0.3176 / 0.386);
+    --accent-a7: color(display-p3 1 0.4078 0.3686 / 0.492);
+    --accent-a8: color(display-p3 1 0.4078 0.3569 / 0.662);
+    --accent-a9: color(display-p3 1 0.3373 0.302 / 0.907);
+    --accent-a10: color(display-p3 1 0.298 0.2667 / 0.848);
+    --accent-a11: color(display-p3 1 0.6275 0.5725 / 0.937);
+    --accent-a12: color(display-p3 0.9961 0.8471 0.8235 / 0.971);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.149 0.1255 0.1255 / 0.5);
+    --accent-indicator: oklch(65.3% 0.2282 26.29);
+    --accent-track: oklch(65.3% 0.2282 26.29);
+
+    /* SURFACE */
+    --surface-1: oklch(12.6% 0.0367 19.65);
+    --surface-2: oklch(20.5% 0.0338 19.65);
+    --surface-3: oklch(25% 0.0449 19.65);
+    --surface-4: oklch(28.2% 0.0669 19.65);
+    --surface-5: oklch(31.2% 0.0771 19.65);
+    --surface-6: oklch(34.9% 0.0819 19.65);
+    --surface-7: oklch(40.1% 0.1016 19.65);
+    --surface-8: oklch(49.1% 0.1317 19.65);
+    --surface-9: oklch(53.8% 0.1302 19.65);
+    --surface-10: oklch(58.4% 0.1291 19.65);
+    --surface-11: oklch(76.9% 0.107 19.65);
+    --surface-12: oklch(94.9% 0.014 19.65);
+
+    --surface-a1: color(display-p3 0 0.6588 0.9804 / 0.012);
+    --surface-a2: color(display-p3 0.9059 0.9451 0.9961 / 0.071);
+    --surface-a3: color(display-p3 1 0.7725 0.8314 / 0.123);
+    --surface-a4: color(display-p3 1 0.5608 0.5765 / 0.191);
+    --surface-a5: color(display-p3 1 0.5333 0.5451 / 0.238);
+    --surface-a6: color(display-p3 0.9961 0.549 0.5569 / 0.289);
+    --surface-a7: color(display-p3 1 0.502 0.5294 / 0.378);
+    --surface-a8: color(display-p3 1 0.4706 0.498 / 0.539);
+    --surface-a9: color(display-p3 0.9961 0.5216 0.5294 / 0.602);
+    --surface-a10: color(display-p3 1 0.5569 0.5569 / 0.662);
+    --surface-a11: color(display-p3 1 0.6902 0.6824 / 0.886);
+    --surface-a12: color(display-p3 1 0.9569 0.9529 / 0.962);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(53.8% 0.1302 19.65);
+    --surface-track: oklch(53.8% 0.1302 19.65);
+  }
+}
+
+[data-palette="blueberry"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(97.4% 0.0019 264.3);
+    --accent-2: oklch(96.1% 0.0099 264.3);
+    --accent-3: oklch(93.8% 0.0212 264.3);
+    --accent-4: oklch(91.1% 0.0417 264.3);
+    --accent-5: oklch(87.7% 0.063 264.3);
+    --accent-6: oklch(83.6% 0.0876 264.3);
+    --accent-7: oklch(77.8% 0.1068 264.3);
+    --accent-8: oklch(70.1% 0.1396 264.3);
+    --accent-9: oklch(54.4% 0.2358 264.3);
+    --accent-10: oklch(49.8% 0.2139 264.3);
+    --accent-11: oklch(48.3% 0.2139 264.3);
+    --accent-12: oklch(31.3% 0.1062 264.3);
+
+    --accent-a1: color(display-p3 0.8078 0.4863 0.0196 / 0.024);
+    --accent-a2: color(display-p3 0.0235 0.0314 0.1882 / 0.029);
+    --accent-a3: color(display-p3 0.0039 0.2667 0.6941 / 0.077);
+    --accent-a4: color(display-p3 0.0039 0.2863 0.9059 / 0.13);
+    --accent-a5: color(display-p3 0.0039 0.2902 0.9373 / 0.199);
+    --accent-a6: color(display-p3 0.0039 0.2902 0.9412 / 0.28);
+    --accent-a7: color(display-p3 0.0039 0.2627 0.9137 / 0.373);
+    --accent-a8: color(display-p3 0 0.2431 0.8745 / 0.503);
+    --accent-a9: color(display-p3 0 0.2 0.9137 / 0.79);
+    --accent-a10: color(display-p3 0 0.1686 0.7843 / 0.814);
+    --accent-a11: color(display-p3 0 0.1608 0.7608 / 0.83);
+    --accent-a12: color(display-p3 0 0.0745 0.3098 / 0.895);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.9333 0.9412 0.9647 / 0.8);
+    --accent-indicator: oklch(54.4% 0.2358 264.3);
+    --accent-track: oklch(54.4% 0.2358 264.3);
+
+    /* SURFACE */
+    --surface-1: oklch(97.1% 0.0047 267.1);
+    --surface-2: oklch(96.1% 0.0094 267.1);
+    --surface-3: oklch(93.3% 0.0142 267.1);
+    --surface-4: oklch(90.7% 0.0191 267.1);
+    --surface-5: oklch(88.4% 0.024 267.1);
+    --surface-6: oklch(86% 0.029 267.1);
+    --surface-7: oklch(82.5% 0.0367 267.1);
+    --surface-8: oklch(76.4% 0.0464 267.1);
+    --surface-9: oklch(61.5% 0.0464 267.1);
+    --surface-10: oklch(57.9% 0.0464 267.1);
+    --surface-11: oklch(47.4% 0.0435 267.1);
+    --surface-12: oklch(24.1% 0.0309 267.1);
+
+    --surface-a1: color(display-p3 0.3804 0.1961 0.0196 / 0.02);
+    --surface-a2: color(display-p3 0.0235 0.0314 0.1882 / 0.029);
+    --surface-a3: color(display-p3 0.0039 0.1176 0.3529 / 0.073);
+    --surface-a4: color(display-p3 0.0078 0.1176 0.3804 / 0.114);
+    --surface-a5: color(display-p3 0.0039 0.1176 0.4078 / 0.146);
+    --surface-a6: color(display-p3 0.0078 0.1216 0.4157 / 0.183);
+    --surface-a7: color(display-p3 0.0039 0.1255 0.4314 / 0.235);
+    --surface-a8: color(display-p3 0.0039 0.1176 0.4157 / 0.324);
+    --surface-a9: color(display-p3 0 0.0706 0.2627 / 0.507);
+    --surface-a10: color(display-p3 0 0.0667 0.2392 / 0.547);
+    --surface-a11: color(display-p3 0 0.0431 0.1765 / 0.664);
+    --surface-a12: color(display-p3 0 0.0235 0.0784 / 0.895);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(61.5% 0.0464 267.1);
+    --surface-track: oklch(61.5% 0.0464 267.1);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(22% 0.0305 264.3);
+    --accent-2: oklch(23.2% 0.0372 264.3);
+    --accent-3: oklch(29% 0.0855 264.3);
+    --accent-4: oklch(33.1% 0.115 264.3);
+    --accent-5: oklch(36.9% 0.1289 264.3);
+    --accent-6: oklch(40.8% 0.1364 264.3);
+    --accent-7: oklch(45.2% 0.1483 264.3);
+    --accent-8: oklch(50.3% 0.1692 264.3);
+    --accent-9: oklch(54.4% 0.2358 264.3);
+    --accent-10: oklch(49.8% 0.2358 264.3);
+    --accent-11: oklch(77.7% 0.1521 264.3);
+    --accent-12: oklch(91.1% 0.0528 264.3);
+
+    --accent-a1: color(display-p3 0.0039 0.1059 0.1608 / 0.048);
+    --accent-a2: color(display-p3 0.2235 0.5255 1 / 0.028);
+    --accent-a3: color(display-p3 0.1647 0.3843 1 / 0.196);
+    --accent-a4: color(display-p3 0.1725 0.3647 1 / 0.317);
+    --accent-a5: color(display-p3 0.2118 0.4 1 / 0.396);
+    --accent-a6: color(display-p3 0.2667 0.4353 1 / 0.47);
+    --accent-a7: color(display-p3 0.2941 0.4667 1 / 0.563);
+    --accent-a8: color(display-p3 0.298 0.4745 1 / 0.689);
+    --accent-a9: color(display-p3 0.2157 0.3843 1 / 0.917);
+    --accent-a10: color(display-p3 0.1686 0.3373 1 / 0.838);
+    --accent-a11: color(display-p3 0.5882 0.7176 1 / 0.973);
+    --accent-a12: color(display-p3 0.8392 0.8941 0.9961 / 0.987);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.0863 0.1255 0.2039 / 0.5);
+    --accent-indicator: oklch(54.4% 0.2358 264.3);
+    --accent-track: oklch(54.4% 0.2358 264.3);
+
+
+    /* SURFACE */
+    --surface-1: oklch(22% 0.0301 267.1);
+    --surface-2: oklch(24.9% 0.0309 267.1);
+    --surface-3: oklch(28.3% 0.0434 267.1);
+    --surface-4: oklch(30.7% 0.0464 267.1);
+    --surface-5: oklch(33.1% 0.0464 267.1);
+    --surface-6: oklch(36% 0.0464 267.1);
+    --surface-7: oklch(40.7% 0.0464 267.1);
+    --surface-8: oklch(49.5% 0.0464 267.1);
+    --surface-9: oklch(53.9% 0.0464 267.1);
+    --surface-10: oklch(58.3% 0.0464 267.1);
+    --surface-11: oklch(76.8% 0.0464 267.1);
+    --surface-12: oklch(94.9% 0.0213 267.1);
+
+    --surface-a1: color(display-p3 0 0 0 / 0);
+    --surface-a2: color(display-p3 0.9176 0.9373 0.9922 / 0.033);
+    --surface-a3: color(display-p3 0.6039 0.7059 1 / 0.098);
+    --surface-a4: color(display-p3 0.6078 0.7137 1 / 0.135);
+    --surface-a5: color(display-p3 0.6431 0.7333 1 / 0.168);
+    --surface-a6: color(display-p3 0.6784 0.7529 1 / 0.205);
+    --surface-a7: color(display-p3 0.7176 0.7961 1 / 0.266);
+    --surface-a8: color(display-p3 0.7647 0.8235 0.9961 / 0.387);
+    --surface-a9: color(display-p3 0.7725 0.8392 1 / 0.447);
+    --surface-a10: color(display-p3 0.7882 0.8431 0.9961 / 0.512);
+    --surface-a11: color(display-p3 0.8235 0.8745 1 / 0.777);
+    --surface-a12: color(display-p3 0.9255 0.9451 0.9961 / 0.987);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(53.9% 0.0464 267.1);
+    --surface-track: oklch(53.9% 0.0464 267.1);
+  }
+}
+
+[data-palette="raspberry"] {
+  &[data-theme="light"]{
+    /* ACCENT */
+    --accent-1: oklch(94.9% 0.0058 340);
+    --accent-2: oklch(93.5% 0.0128 340);
+    --accent-3: oklch(90.4% 0.0376 340);
+    --accent-4: oklch(87.2% 0.058 340);
+    --accent-5: oklch(83.7% 0.0758 340);
+    --accent-6: oklch(79.6% 0.087 340);
+    --accent-7: oklch(74.5% 0.087 340);
+    --accent-8: oklch(68.2% 0.087 340);
+    --accent-9: oklch(53.5% 0.087 340);
+    --accent-10: oklch(48.8% 0.087 340);
+    --accent-11: oklch(48% 0.087 340);
+    --accent-12: oklch(34.6% 0.087 340);
+
+    --accent-a1: color(display-p3 0.0275 0.7804 0.1725 / 0.025);
+    --accent-a2: color(display-p3 0.0431 0.0118 0.0353 / 0.034);
+    --accent-a3: color(display-p3 0.6039 0.0039 0.3922 / 0.097);
+    --accent-a4: color(display-p3 0.6471 0.0039 0.4431 / 0.16);
+    --accent-a5: color(display-p3 0.651 0.0039 0.4471 / 0.223);
+    --accent-a6: color(display-p3 0.5843 0.0039 0.4196 / 0.29);
+    --accent-a7: color(display-p3 0.4745 0.0039 0.3412 / 0.358);
+    --accent-a8: color(display-p3 0.3843 0.0039 0.2784 / 0.437);
+    --accent-a9: color(display-p3 0.2627 0 0.1922 / 0.618);
+    --accent-a10: color(display-p3 0.2431 0 0.1765 / 0.677);
+    --accent-a11: color(display-p3 0.2353 0 0.1686 / 0.681);
+    --accent-a12: color(display-p3 0.1843 0 0.1333 / 0.832);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.9255 0.898 0.9176 / 0.8);
+    --accent-indicator: oklch(53.5% 0.087 340);
+    --accent-track: oklch(53.5% 0.087 340);
+
+    /* SURFACE */
+    --surface-1: oklch(94.9% 0.0058 340);
+    --surface-2: oklch(97.1% 0.0033 340);
+    --surface-3: oklch(94.3% 0.006 340);
+    --surface-4: oklch(91.8% 0.0079 340);
+    --surface-5: oklch(89.5% 0.009 340);
+    --surface-6: oklch(87.1% 0.009 340);
+    --surface-7: oklch(83.8% 0.009 340);
+    --surface-8: oklch(77.7% 0.009 340);
+    --surface-9: oklch(62.9% 0.009 340);
+    --surface-10: oklch(59.4% 0.009 340);
+    --surface-11: oklch(48.9% 0.009 340);
+    --surface-12: oklch(24.4% 0.009 340);
+
+    --surface-a1: color(display-p3 0.3451 0.6549 0.0235 / 0.024);
+    --surface-a2: color(display-p3 0.2353 0.4392 0.0235 / 0.036);
+    --surface-a3: color(display-p3 0.1137 0.098 0.0078 / 0.071);
+    --surface-a4: color(display-p3 0.1137 0.0549 0.0039 / 0.102);
+    --surface-a5: color(display-p3 0.0941 0.0118 0.0078 / 0.13);
+    --surface-a6: color(display-p3 0.0706 0.0078 0.0039 / 0.161);
+    --surface-a7: color(display-p3 0.0549 0 0.0039 / 0.204);
+    --surface-a8: color(display-p3 0.0471 0 0.0039 / 0.28);
+    --surface-a9: color(display-p3 0.0275 0 0.0039 / 0.46);
+    --surface-a10: color(display-p3 0.0235 0 0.0157 / 0.504);
+    --surface-a11: color(display-p3 0.0196 0 0.0157 / 0.624);
+    --surface-a12: color(display-p3 0.0118 0 0.0078 / 0.876);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: oklch(97.1% 0.0033 340);
+    --surface-indicator: oklch(62.9% 0.009 340);
+    --surface-track: oklch(62.9% 0.009 340);
+  }
+
+  &[data-theme="dark"]{
+    /* ACCENT */
+    --accent-1: oklch(12.3% 0.0157 340);
+    --accent-2: oklch(19.6% 0.0253 340);
+    --accent-3: oklch(25.2% 0.0627 340);
+    --accent-4: oklch(29.2% 0.087 340);
+    --accent-5: oklch(33.2% 0.087 340);
+    --accent-6: oklch(38.3% 0.087 340);
+    --accent-7: oklch(45.2% 0.087 340);
+    --accent-8: oklch(54.2% 0.087 340);
+    --accent-9: oklch(91.6% 0.058 340);
+    --accent-10: oklch(88.6% 0.058 340);
+    --accent-11: oklch(78.8% 0.087 340);
+    --accent-12: oklch(90.8% 0.058 340);
+
+    --accent-a1: color(display-p3 0 0.3373 0.9882 / 0.024);
+    --accent-a2: color(display-p3 0.498 0.698 1 / 0.091);
+    --accent-a3: color(display-p3 0.8588 0.502 0.9961 / 0.159);
+    --accent-a4: color(display-p3 0.9294 0.4275 0.9961 / 0.214);
+    --accent-a5: color(display-p3 0.9804 0.5373 1 / 0.253);
+    --accent-a6: color(display-p3 1 0.6235 0.9922 / 0.307);
+    --accent-a7: color(display-p3 1 0.6706 0.9843 / 0.391);
+    --accent-a8: color(display-p3 1 0.7176 0.9647 / 0.505);
+    --accent-a9: color(display-p3 1 0.8667 0.9608 / 0.971);
+    --accent-a10: color(display-p3 1 0.8667 0.9608 / 0.929);
+    --accent-a11: color(display-p3 1 0.7843 0.949 / 0.832);
+    --accent-a12: color(display-p3 1 0.8667 0.9608 / 0.958);
+
+    --accent-contrast: #2e1a28;
+    --accent-surface: color(display-p3 0.1412 0.1255 0.1804 / 0.5);
+    --accent-indicator: oklch(91.6% 0.058 340);
+    --accent-track: oklch(91.6% 0.058 340);
+
+    /* SURFACE */
+    --surface-1: oklch(20.7% 0.0223 340);
+    --surface-2: oklch(23.7% 0.0214 340);
+    --surface-3: oklch(27.1% 0.029 340);
+    --surface-4: oklch(29.6% 0.0398 340);
+    --surface-5: oklch(32.1% 0.047 340);
+    --surface-6: oklch(35.4% 0.0528 340);
+    --surface-7: oklch(40.3% 0.0598 340);
+    --surface-8: oklch(49.3% 0.0598 340);
+    --surface-9: oklch(54.1% 0.0598 340);
+    --surface-10: oklch(58.6% 0.0598 340);
+    --surface-11: oklch(77% 0.0598 340);
+    --surface-12: oklch(94.9% 0.0137 340);
+
+    --surface-a1: color(display-p3 0.898 0.0824 0.1098 / 0.005);
+    --surface-a2: color(display-p3 0.9843 0.8431 0.8706 / 0.036);
+    --surface-a3: color(display-p3 1 0.7333 0.8078 / 0.084);
+    --surface-a4: color(display-p3 1 0.6745 0.8667 / 0.119);
+    --surface-a5: color(display-p3 0.9961 0.6353 0.8941 / 0.155);
+    --surface-a6: color(display-p3 1 0.6392 0.8784 / 0.203);
+    --surface-a7: color(display-p3 1 0.6745 0.9098 / 0.269);
+    --surface-a8: color(display-p3 1 0.7529 0.9216 / 0.384);
+    --surface-a9: color(display-p3 1 0.7765 0.9373 / 0.445);
+    --surface-a10: color(display-p3 1 0.7922 0.9373 / 0.507);
+    --surface-a11: color(display-p3 0.9961 0.8392 0.949 / 0.763);
+    --surface-a12: color(display-p3 1 0.9686 0.9922 / 0.948);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: oklch(23.7% 0.0214 340);
+    --surface-indicator: oklch(54.1% 0.0598 340);
+    --surface-track: oklch(54.1% 0.0598 340);
+  }
+}
+
+[data-palette="blackberry"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(92.1% 0.0048 304.8);
+    --accent-2: oklch(90.5% 0.0117 304.8);
+    --accent-3: oklch(87.6% 0.0307 304.8);
+    --accent-4: oklch(84.4% 0.0497 304.8);
+    --accent-5: oklch(80.7% 0.0693 304.8);
+    --accent-6: oklch(76.1% 0.0905 304.8);
+    --accent-7: oklch(70.1% 0.1187 304.8);
+    --accent-8: oklch(62.6% 0.1569 304.8);
+    --accent-9: oklch(44.5% 0.178 304.8);
+    --accent-10: oklch(39% 0.178 304.8);
+    --accent-11: oklch(41.2% 0.178 304.8);
+    --accent-12: oklch(32.2% 0.14 304.8);
+
+    --accent-a1: color(display-p3 0.6471 0.2627 0.0196 / 0.03);
+    --accent-a2: color(display-p3 0.3373 0.0157 0.2 / 0.048);
+    --accent-a3: color(display-p3 0.3529 0.0039 0.5804 / 0.099);
+    --accent-a4: color(display-p3 0.3255 0.0039 0.6824 / 0.155);
+    --accent-a5: color(display-p3 0.3176 0.0039 0.7216 / 0.219);
+    --accent-a6: color(display-p3 0.3137 0.0039 0.698 / 0.297);
+    --accent-a7: color(display-p3 0.3059 0.0039 0.6902 / 0.4);
+    --accent-a8: color(display-p3 0.3137 0 0.6902 / 0.528);
+    --accent-a9: color(display-p3 0.2471 0 0.5216 / 0.79);
+    --accent-a10: color(display-p3 0.2471 0 0.4863 / 0.872);
+    --accent-a11: color(display-p3 0.251 0 0.4941 / 0.842);
+    --accent-a12: color(display-p3 0.1686 0 0.349 / 0.902);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.8784 0.8588 0.8863 / 0.8);
+    --accent-indicator: oklch(44.5% 0.178 304.8);
+    --accent-track: oklch(44.5% 0.178 304.8);
+
+    /* SURFACE */
+    --surface-1: oklch(96.8% 0.00169 326);
+    --surface-2: oklch(97.5% 0.0061 301.4);
+    --surface-3: oklch(94.6% 0.0061 301.4);
+    --surface-4: oklch(92.2% 0.0061 301.4);
+    --surface-5: oklch(89.9% 0.0061 301.4);
+    --surface-6: oklch(87.5% 0.0061 301.4);
+    --surface-7: oklch(84.2% 0.0061 301.4);
+    --surface-8: oklch(78.2% 0.0061 301.4);
+    --surface-9: oklch(63.4% 0.0061 301.4);
+    --surface-10: oklch(59.8% 0.0061 301.4);
+    --surface-11: oklch(49.3% 0.0061 301.4);
+    --surface-12: oklch(24.5% 0.0061 301.4);
+
+    --surface-a1: color(display-p3 0.0157 0.0118 0.0235 / 0.012);
+    --surface-a2: color(display-p3 0.0157 0.0118 0.1843 / 0.024);
+    --surface-a3: color(display-p3 0.0745 0.0118 0.1451 / 0.064);
+    --surface-a4: color(display-p3 0.0549 0.0118 0.102 / 0.096);
+    --surface-a5: color(display-p3 0.0118 0.0078 0.0549 / 0.124);
+    --surface-a6: color(display-p3 0.0078 0.0039 0.0392 / 0.155);
+    --surface-a7: color(display-p3 0.0275 0.0039 0.0549 / 0.199);
+    --surface-a8: color(display-p3 0.0039 0.0039 0.0275 / 0.274);
+    --surface-a9: color(display-p3 0.0157 0.0039 0.0235 / 0.457);
+    --surface-a10: color(display-p3 0.0078 0.0039 0.0235 / 0.497);
+    --surface-a11: color(display-p3 0.0078 0 0.0157 / 0.616);
+    --surface-a12: color(display-p3 0.0039 0 0.0157 / 0.874);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: oklch(97.5% 0.0061 301.4);
+    --surface-indicator: oklch(63.4% 0.0061 301.4);
+    --surface-track: oklch(63.4% 0.0061 301.4);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(24.3% 0.0182 277.3);
+    --accent-2: oklch(25.5% 0.0223 277.3);
+    --accent-3: oklch(31.3% 0.0511 277.3);
+    --accent-4: oklch(35.4% 0.0688 277.3);
+    --accent-5: oklch(39.1% 0.0771 277.3);
+    --accent-6: oklch(42.7% 0.0816 277.3);
+    --accent-7: oklch(46.8% 0.0887 277.3);
+    --accent-8: oklch(51.5% 0.1012 277.3);
+    --accent-9: oklch(81.7% 0.091 277.3);
+    --accent-10: oklch(78.4% 0.091 277.3);
+    --accent-11: oklch(77.8% 0.091 277.3);
+    --accent-12: oklch(91.1% 0.0316 277.3);
+
+    --accent-a1: color(display-p3 0.1176 0.902 0 / 0.005);
+    --accent-a2: color(display-p3 0.5569 0.9922 0.1804 / 0.018);
+    --accent-a3: color(display-p3 0.5294 0.5882 0.9961 / 0.134);
+    --accent-a4: color(display-p3 0.5059 0.5569 1 / 0.224);
+    --accent-a5: color(display-p3 0.5176 0.5686 1 / 0.296);
+    --accent-a6: color(display-p3 0.5451 0.6 1 / 0.358);
+    --accent-a7: color(display-p3 0.5686 0.6235 1 / 0.429);
+    --accent-a8: color(display-p3 0.5686 0.6118 1 / 0.534);
+    --accent-a9: color(display-p3 0.7294 0.7608 1 / 0.972);
+    --accent-a10: color(display-p3 0.7255 0.7608 0.9961 / 0.92);
+    --accent-a11: color(display-p3 0.7216 0.7529 1 / 0.91);
+    --accent-a12: color(display-p3 0.9059 0.9176 1 / 0.953);
+
+    --accent-contrast: #1d2035;
+    --accent-surface: color(display-p3 0.1333 0.149 0.1725 / 0.5);
+    --accent-indicator: oklch(81.7% 0.091 277.3);
+    --accent-track: oklch(81.7% 0.091 277.3);
+
+    /* SURFACE */
+    --surface-1: oklch(21.6% 0.027 284.1);
+    --surface-2: oklch(24.5% 0.0254 284.1);
+    --surface-3: oklch(27.9% 0.0349 284.1);
+    --surface-4: oklch(30.4% 0.0381 284.1);
+    --surface-5: oklch(32.7% 0.0381 284.1);
+    --surface-6: oklch(35.8% 0.0381 284.1);
+    --surface-7: oklch(40.5% 0.0381 284.1);
+    --surface-8: oklch(49.4% 0.0381 284.1);
+    --surface-9: oklch(54% 0.0381 284.1);
+    --surface-10: oklch(58.5% 0.0381 284.1);
+    --surface-11: oklch(76.9% 0.0381 284.1);
+    --surface-12: oklch(94.9% 0.0179 284.1);
+
+    --surface-a1: color(display-p3 0.098 0.098 0.9255 / 0.005);
+    --surface-a2: color(display-p3 0.9529 0.9529 1 / 0.032);
+    --surface-a3: color(display-p3 0.6941 0.6941 0.9961 / 0.092);
+    --surface-a4: color(display-p3 0.7294 0.7294 0.9961 / 0.124);
+    --surface-a5: color(display-p3 0.749 0.749 0.9961 / 0.156);
+    --surface-a6: color(display-p3 0.7922 0.7922 1 / 0.192);
+    --surface-a7: color(display-p3 0.8118 0.8275 1 / 0.252);
+    --surface-a8: color(display-p3 0.8392 0.8471 1 / 0.37);
+    --surface-a9: color(display-p3 0.851 0.8588 0.9961 / 0.43);
+    --surface-a10: color(display-p3 0.8588 0.8667 1 / 0.494);
+    --surface-a11: color(display-p3 0.8784 0.8863 1 / 0.758);
+    --surface-a12: color(display-p3 0.949 0.9529 1 / 0.973);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(54% 0.0381 284.1);
+    --surface-track: oklch(54% 0.0381 284.1);
+  }
+}
+
+[data-palette="cloudberry"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(98.3% 0.0024 43.5);
+    --accent-2: oklch(97.1% 0.0084 43.5);
+    --accent-3: oklch(94.5% 0.0218 43.5);
+    --accent-4: oklch(91.2% 0.0486 43.5);
+    --accent-5: oklch(87.9% 0.0651 43.5);
+    --accent-6: oklch(84.1% 0.0735 43.5);
+    --accent-7: oklch(79% 0.0826 43.5);
+    --accent-8: oklch(72.9% 0.1012 43.5);
+    --accent-9: oklch(54.1% 0.158 43.5);
+    --accent-10: oklch(49.4% 0.158 43.5);
+    --accent-11: oklch(56.4% 0.158 43.5);
+    --accent-12: oklch(34.8% 0.0614 43.5);
+
+    --accent-a1: color(display-p3 0.9608 0.9529 0.9961 / 0.3);
+    --accent-a2: color(display-p3 0.5098 0.0118 0.4745 / 0.032);
+    --accent-a3: color(display-p3 0.6471 0.0863 0.0078 / 0.078);
+    --accent-a4: color(display-p3 0.8863 0.2078 0.0039 / 0.176);
+    --accent-a5: color(display-p3 0.8549 0.2353 0.0039 / 0.249);
+    --accent-a6: color(display-p3 0.7725 0.2078 0.0039 / 0.311);
+    --accent-a7: color(display-p3 0.6902 0.2078 0.0039 / 0.396);
+    --accent-a8: color(display-p3 0.6588 0.2 0 / 0.511);
+    --accent-a9: color(display-p3 0.6157 0.2118 0 / 0.878);
+    --accent-a10: color(display-p3 0.5569 0.1725 0 / 0.903);
+    --accent-a11: color(display-p3 0.6392 0.2157 0 / 0.845);
+    --accent-a12: color(display-p3 0.2 0.0627 0 / 0.862);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.9725 0.9529 0.9412 / 0.8);
+    --accent-indicator: oklch(54.1% 0.158 43.5);
+    --accent-track: oklch(54.1% 0.158 43.5);
+
+    /* SURFACE */
+    --surface-1: oklch(98.4% 0.0122 79.11);
+    --surface-2: oklch(97.2% 0.0163 79.11);
+    --surface-3: oklch(94.5% 0.0248 79.11);
+    --surface-4: oklch(92% 0.0373 79.11);
+    --surface-5: oklch(89.7% 0.0421 79.11);
+    --surface-6: oklch(87.2% 0.0547 79.11);
+    --surface-7: oklch(83.9% 0.0559 79.11);
+    --surface-8: oklch(77.8% 0.0559 79.11);
+    --surface-9: oklch(62.7% 0.0559 79.11);
+    --surface-10: oklch(59.1% 0.0559 79.11);
+    --surface-11: oklch(48.4% 0.0559 79.11);
+    --surface-12: oklch(24.3% 0.0559 79.11);
+
+    --surface-a1: color(display-p3 0.698 0.0863 0.0588 / 0.013);
+    --surface-a2: color(display-p3 0.7098 0.3216 0.0078 / 0.041);
+    --surface-a3: color(display-p3 0.5961 0.3098 0.0039 / 0.098);
+    --surface-a4: color(display-p3 0.6392 0.3922 0.0078 / 0.164);
+    --surface-a5: color(display-p3 0.6039 0.3882 0.0039 / 0.209);
+    --surface-a6: color(display-p3 0.6471 0.4118 0.0039 / 0.278);
+    --surface-a7: color(display-p3 0.5608 0.3569 0.0039 / 0.323);
+    --surface-a8: color(display-p3 0.4471 0.2863 0 / 0.4);
+    --surface-a9: color(display-p3 0.302 0.1961 0 / 0.584);
+    --surface-a10: color(display-p3 0.2863 0.1843 0 / 0.629);
+    --surface-a11: color(display-p3 0.2353 0.149 0 / 0.747);
+    --surface-a12: color(display-p3 0.1569 0.098 0 / 0.984);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(62.7% 0.0559 79.11);
+    --surface-track: oklch(62.7% 0.0559 79.11);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(15.9% 0.0143 43.5);
+    --accent-2: oklch(20.3% 0.021 43.5);
+    --accent-3: oklch(25.2% 0.0636 43.5);
+    --accent-4: oklch(29% 0.1042 43.5);
+    --accent-5: oklch(33.2% 0.1159 43.5);
+    --accent-6: oklch(38.1% 0.1192 43.5);
+    --accent-7: oklch(44.9% 0.1289 43.5);
+    --accent-8: oklch(53.8% 0.158 43.5);
+    --accent-9: oklch(54.1% 0.158 43.5);
+    --accent-10: oklch(49.4% 0.158 43.5);
+    --accent-11: oklch(78.8% 0.158 43.5);
+    --accent-12: oklch(90.5% 0.0583 43.5);
+
+    --accent-a1: color(display-p3 0.0667 0 0.9961 / 0.02);
+    --accent-a2: color(display-p3 0.9725 0.651 0.9961 / 0.052);
+    --accent-a3: color(display-p3 0.9961 0.3569 0.1647 / 0.152);
+    --accent-a4: color(display-p3 1 0.2078 0.0627 / 0.244);
+    --accent-a5: color(display-p3 1 0.2745 0.0902 / 0.311);
+    --accent-a6: color(display-p3 1 0.3686 0.1294 / 0.374);
+    --accent-a7: color(display-p3 1 0.4353 0.1686 / 0.475);
+    --accent-a8: color(display-p3 1 0.451 0.1725 / 0.635);
+    --accent-a9: color(display-p3 1 0.4549 0.1804 / 0.639);
+    --accent-a10: color(display-p3 1 0.4039 0.1569 / 0.572);
+    --accent-a11: color(display-p3 1 0.6431 0.4549 / 0.942);
+    --accent-a12: color(display-p3 1 0.8627 0.7922 / 0.971);
+
+    --accent-contrast: #fff;
+    --accent-surface: color(display-p3 0.1569 0.1098 0.1098 / 0.5);
+    --accent-indicator: oklch(54.1% 0.158 43.5);
+    --accent-track: oklch(54.1% 0.158 43.5);
+
+    /* SURFACE */
+    --surface-1: oklch(15.9% 0.0323 79.11);
+    --surface-2: oklch(21% 0.0309 79.11);
+    --surface-3: oklch(25.2% 0.0444 79.11);
+    --surface-4: oklch(28.2% 0.0507 79.11);
+    --surface-5: oklch(31.2% 0.0559 79.11);
+    --surface-6: oklch(34.9% 0.0559 79.11);
+    --surface-7: oklch(40.1% 0.0559 79.11);
+    --surface-8: oklch(49% 0.0559 79.11);
+    --surface-9: oklch(53.5% 0.0559 79.11);
+    --surface-10: oklch(58.1% 0.0559 79.11);
+    --surface-11: oklch(76.7% 0.0559 79.11);
+    --surface-12: oklch(94.8% 0.0373 79.11);
+
+    --surface-a1: color(display-p3 0.9412 0 0 / 0.009);
+    --surface-a2: color(display-p3 0.9961 0.7608 0.4431 / 0.055);
+    --surface-a3: color(display-p3 0.9961 0.7608 0.2627 / 0.11);
+    --surface-a4: color(display-p3 0.9961 0.7647 0.2745 / 0.148);
+    --surface-a5: color(display-p3 1 0.7686 0.3098 / 0.185);
+    --surface-a6: color(display-p3 1 0.8078 0.4275 / 0.227);
+    --surface-a7: color(display-p3 1 0.8275 0.5216 / 0.286);
+    --surface-a8: color(display-p3 1 0.8627 0.6196 / 0.395);
+    --surface-a9: color(display-p3 1 0.8745 0.6471 / 0.45);
+    --surface-a10: color(display-p3 1 0.8863 0.6824 / 0.505);
+    --surface-a11: color(display-p3 1 0.9137 0.7451 / 0.748);
+    --surface-a12: color(display-p3 1 0.9529 0.8588 / 0.975);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(53.5% 0.0559 79.11);
+    --surface-track: oklch(53.5% 0.0559 79.11);
+  }
+}
+
+[data-palette="gooseberry"] {
+  &[data-theme="light"] {
+    /* ACCENT */
+    --accent-1: oklch(97.3% 0.0049 137.5);
+    --accent-2: oklch(96% 0.0113 137.5);
+    --accent-3: oklch(93.7% 0.05 137.5);
+    --accent-4: oklch(90.8% 0.0794 137.5);
+    --accent-5: oklch(87.2% 0.1004 137.5);
+    --accent-6: oklch(82.6% 0.1148 137.5);
+    --accent-7: oklch(76.6% 0.1281 137.5);
+    --accent-8: oklch(69.4% 0.156 137.5);
+    --accent-9: oklch(83.6% 0.217 137.5);
+    --accent-10: oklch(80.4% 0.217 137.5);
+    --accent-11: oklch(51.5% 0.1291 137.5);
+    --accent-12: oklch(35.3% 0.0664 137.5);
+
+    --accent-a1: color(display-p3 0.7216 0.0039 0.7176 / 0.016);
+    --accent-a2: color(display-p3 0.1333 0.1529 0.0118 / 0.033);
+    --accent-a3: color(display-p3 0.3098 0.7176 0.0039 / 0.131);
+    --accent-a4: color(display-p3 0.2745 0.7333 0.0039 / 0.221);
+    --accent-a5: color(display-p3 0.2627 0.6941 0.0039 / 0.307);
+    --accent-a6: color(display-p3 0.2314 0.6118 0.0039 / 0.392);
+    --accent-a7: color(display-p3 0.2078 0.5451 0.0039 / 0.49);
+    --accent-a8: color(display-p3 0.2078 0.5255 0 / 0.637);
+    --accent-a9: color(display-p3 0.3412 0.8431 0 / 0.596);
+    --accent-a10: color(display-p3 0.3176 0.7843 0 / 0.641);
+    --accent-a11: color(display-p3 0.1333 0.3373 0 / 0.796);
+    --accent-a12: color(display-p3 0.0549 0.1333 0 / 0.854);
+
+    --accent-contrast: #182613;
+    --accent-surface: color(display-p3 0.9333 0.9451 0.9216 / 0.8);
+    --accent-indicator: oklch(83.6% 0.217 137.5);
+    --accent-track: oklch(83.6% 0.217 137.5);
+
+    /* SURFACE */
+    --surface-1: oklch(97.2% 0.0024 139.4);
+    --surface-2: oklch(95.9% 0.0026 139.4);
+    --surface-3: oklch(93.2% 0.0033 139.4);
+    --surface-4: oklch(90.7% 0.0033 139.4);
+    --surface-5: oklch(88.3% 0.0038 139.4);
+    --surface-6: oklch(85.8% 0.0039 139.4);
+    --surface-7: oklch(82.3% 0.0042 139.4);
+    --surface-8: oklch(76.3% 0.0051 139.4);
+    --surface-9: oklch(60.9% 0.01 139.4);
+    --surface-10: oklch(57.4% 0.0093 139.4);
+    --surface-11: oklch(47.2% 0.0075 139.4);
+    --surface-12: oklch(24% 0.0117 139.4);
+
+    --surface-a1: color(display-p3 0.7725 0.0078 0.9647 / 0.02);
+    --surface-a2: color(display-p3 0.4235 0.0078 0.4196 / 0.036);
+    --surface-a3: color(display-p3 0.149 0.0039 0.2 / 0.072);
+    --surface-a4: color(display-p3 0.098 0.0039 0.1294 / 0.104);
+    --surface-a5: color(display-p3 0.0706 0.0039 0.098 / 0.136);
+    --surface-a6: color(display-p3 0.0549 0.0078 0.051 / 0.168);
+    --surface-a7: color(display-p3 0.0392 0.0039 0.0549 / 0.216);
+    --surface-a8: color(display-p3 0.0235 0.0039 0.0196 / 0.287);
+    --surface-a9: color(display-p3 0.0157 0.0196 0.0039 / 0.482);
+    --surface-a10: color(display-p3 0.0157 0.0157 0 / 0.523);
+    --surface-a11: color(display-p3 0.0118 0.0118 0 / 0.641);
+    --surface-a12: color(display-p3 0.0078 0.0235 0 / 0.89);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(60.9% 0.01 139.4);
+    --surface-track: oklch(60.9% 0.01 139.4);
+  }
+
+  &[data-theme="dark"] {
+    /* ACCENT */
+    --accent-1: oklch(19.4% 0.0179 137.5);
+    --accent-2: oklch(21.5% 0.0228 137.5);
+    --accent-3: oklch(26.9% 0.0431 137.5);
+    --accent-4: oklch(31.9% 0.0634 137.5);
+    --accent-5: oklch(36.5% 0.0772 137.5);
+    --accent-6: oklch(41.3% 0.0911 137.5);
+    --accent-7: oklch(46.6% 0.1061 137.5);
+    --accent-8: oklch(52.4% 0.1248 137.5);
+    --accent-9: oklch(83.6% 0.217 137.5);
+    --accent-10: oklch(80.4% 0.217 137.5);
+    --accent-11: oklch(84.1% 0.197 137.5);
+    --accent-12: oklch(93.5% 0.1049 137.5);
+
+    --accent-a1: color(display-p3 0 0.8706 0 / 0.005);
+    --accent-a2: color(display-p3 0.5255 0.9922 0.3686 / 0.026);
+    --accent-a3: color(display-p3 0.5922 0.9922 0.3686 / 0.091);
+    --accent-a4: color(display-p3 0.5961 0.9961 0.3529 / 0.151);
+    --accent-a5: color(display-p3 0.6157 1 0.3843 / 0.211);
+    --accent-a6: color(display-p3 0.6392 1 0.4157 / 0.271);
+    --accent-a7: color(display-p3 0.6471 1 0.4235 / 0.344);
+    --accent-a8: color(display-p3 0.6471 1 0.4196 / 0.425);
+    --accent-a9: color(display-p3 0.6588 1 0.4275 / 0.889);
+    --accent-a10: color(display-p3 0.6392 1 0.3961 / 0.842);
+    --accent-a11: color(display-p3 0.6902 1 0.4863 / 0.889);
+    --accent-a12: color(display-p3 0.8431 1 0.7529 / 0.979);
+
+    --accent-contrast: #182613;
+    --accent-surface: color(display-p3 0.0941 0.1333 0.0784 / 0.5);
+    --accent-indicator: oklch(83.6% 0.217 137.5);
+    --accent-track: oklch(83.6% 0.217 137.5);
+
+    /* SURFACE */
+    --surface-1: oklch(19.4% 0.0117 139.4);
+    --surface-2: oklch(22.1% 0.0112 139.4);
+    --surface-3: oklch(25.6% 0.0138 139.4);
+    --surface-4: oklch(28.3% 0.0153 139.4);
+    --surface-5: oklch(31.1% 0.0175 139.4);
+    --surface-6: oklch(34.7% 0.0175 139.4);
+    --surface-7: oklch(39.9% 0.0175 139.4);
+    --surface-8: oklch(48.8% 0.0175 139.4);
+    --surface-9: oklch(53.5% 0.0175 139.4);
+    --surface-10: oklch(58.1% 0.0175 139.4);
+    --surface-11: oklch(76.6% 0.0175 139.4);
+    --surface-12: oklch(94.7% 0.0091 139.4);
+
+    --surface-a1: color(display-p3 0 0 0 / 0);
+    --surface-a2: color(display-p3 0.9765 0.9922 0.9725 / 0.026);
+    --surface-a3: color(display-p3 0.9216 0.9922 0.9137 / 0.065);
+    --surface-a4: color(display-p3 0.902 0.9961 0.8941 / 0.095);
+    --surface-a5: color(display-p3 0.8902 0.9961 0.8824 / 0.125);
+    --surface-a6: color(display-p3 0.9137 0.9961 0.9059 / 0.164);
+    --surface-a7: color(display-p3 0.9333 1 0.9255 / 0.224);
+    --surface-a8: color(display-p3 0.9529 1 0.9451 / 0.327);
+    --surface-a9: color(display-p3 0.9451 1 0.9412 / 0.387);
+    --surface-a10: color(display-p3 0.949 1 0.9529 / 0.443);
+    --surface-a11: color(display-p3 0.9647 1 0.9529 / 0.687);
+    --surface-a12: color(display-p3 0.9843 1 0.9765 / 0.932);
+
+    --surface-contrast: #FFFFFF;
+    --surface-surface: var(--surface-2);
+    --surface-indicator: oklch(53.5% 0.0175 139.4);
+    --surface-track: oklch(53.5% 0.0175 139.4);
+  }
+}

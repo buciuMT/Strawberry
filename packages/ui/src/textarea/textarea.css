@@ -1,0 +1,94 @@
+@layer components {
+  .strawberry-textarea-control {
+    position: relative;
+    display: inline-flex;
+
+    /*width: 100%;*/
+
+    border-radius: var(--radius-md);
+    border: 1px solid var(--input);
+    background: var(--primary);
+    background-clip: padding-box;
+    box-shadow: var(--shadow-xs);
+
+    font-size: var(--text-md);
+    @media (min-width: 40rem) {
+      font-size: var(--text-sm);
+    }
+
+    transition-property: box-shadow, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:has(:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: var(--ring-focus);
+    }
+
+    &:has([aria-invalid="true"]) {
+      box-shadow: var(--ring-destructive);
+    }
+
+    &:has(:focus-visible):has([aria-invalid="true"]) {
+      border-color: var(--danger-8);
+      box-shadow: var(--ring-destructive);
+    }
+
+    &:has(:disabled) {
+      opacity: 0.64;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: calc(var(--radius-md) - 1px);
+    }
+
+    &:not(:has(:disabled)):not(:has(:focus-visible)):not(:has([aria-invalid="true"]))::before {
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);
+    }
+  }
+
+  .strawberry-textarea {
+    field-sizing: content;
+    width: 100%;
+
+    border-radius: inherit;
+    outline: none;
+    color: var(--text-surface-contrast);
+
+    &:where([data-size="sm"]) {
+      min-height: --spacing(16.5);
+      @media(max-width: 40rem) {
+        min-height: --spacing(19.5);
+      }
+
+      padding-inline: calc(--spacing(2.5) - 1px);
+      padding-block: calc(--spacing(1) - 1px);
+    }
+
+    &:where(:not([data-size]), [data-size="md"]) {
+      min-height: --spacing(17.5);
+      @media(max-width: 40rem) {
+        min-height: --spacing(20.5);
+      }
+
+      padding-inline: calc(--spacing(3) - 1px);
+      padding-block: calc(--spacing(1.5) - 1px);
+    }
+
+    &:where([data-size="lg"]) {
+      min-height: --spacing(18.5);
+      @media(max-width: 40rem) {
+        min-height: --spacing(19.5);
+      }
+
+      padding-inline: calc(--spacing(3) - 1px);
+      padding-block: calc(--spacing(2) - 1px);
+    }
+  }
+}

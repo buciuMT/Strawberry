@@ -1,0 +1,74 @@
+@layer components {
+  .strawberry-card-root {
+    --radius: var(--radius-2xl);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    gap: --spacing(6);
+    padding-block: --spacing(6);
+
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+
+    background-clip: padding-box;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+
+      border-radius: calc(var(--radius) - 1px);
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);
+    }
+  }
+
+  .strawberry-card-header {
+    container: card-header / inline-size;
+
+    display: grid;
+    align-items: start;
+    grid-auto-rows: min-content;
+    grid-template-rows: auto auto;
+    gap: --spacing(1.5);
+
+    padding-inline: --spacing(6);
+
+    &:has([data-slot="card-action"]) {
+      grid-template-columns: 1fr auto;
+    }
+
+    .border-b {
+      padding-bottom: --spacing(6);
+    }
+  }
+
+  .strawberry-card-action {
+    grid-column-start: 2;
+    grid-row-start: 1;
+    grid-row-end: span 2;
+
+    align-self: start;
+    justify-self: end;
+  }
+
+  .strawberry-card-panel {
+    padding-inline: --spacing(6);
+  }
+
+  .strawberry-card-footer {
+    display: flex;
+    align-items: center;
+
+    padding-inline: --spacing(6);
+
+    .border-t {
+      padding-top: --spacing(6);
+    }
+  }
+}

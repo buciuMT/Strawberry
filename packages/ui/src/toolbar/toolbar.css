@@ -1,0 +1,45 @@
+@layer components {
+  .strawberry-toolbar-root {
+    position: relative;
+    display: flex;
+    gap: --spacing(2);
+
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--card);
+    background-clip: padding-box;
+    color: var(--card-foreground);
+
+    padding-inline: --spacing(1);
+    padding-block: --spacing(1);
+  }
+
+  .strawberry-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: --spacing(1);
+  }
+
+  .strawberry-toolbar-separator {
+    flex-shrink: 0;
+
+    background-color: var(--border);
+
+    &[data-orientation=horizontal] {
+      margin-block: --spacing(0.5);
+      height: 1px;
+      width: 100%;
+    }
+
+    &[data-orientation=vertical] {
+      margin-block: --spacing(1.5);
+      width: 1px;
+
+      &:not(*:is([class^='h-'])) {
+        &:not(*:is([class*=' h-'])) {
+          align-self: stretch;
+        }
+      }
+    }
+  }
+}

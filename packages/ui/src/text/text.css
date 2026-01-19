@@ -1,0 +1,54 @@
+
+@layer components {
+  .strawberry-text {
+    margin: 0;
+
+    font-size: var(--_size, var(--text-md));
+    font-family: var(--_font, var(--font-sans));
+    font-weight: var(--_weight, 400);
+    line-height: var(--_leading, var(--leading-md));
+    color: var(--_variant, var(--text-surface));
+  }
+
+  /* size */
+  .strawberry-text {
+    &:where([data-size="xs"]) { --_size: var(--text-xs); }
+    &:where([data-size="sm"]) { --_size: var(--text-sm); }
+    &:where([data-size="md"]) { --_size: var(--text-md); }
+    &:where([data-size="lg"]) { --_size: var(--text-lg); }
+    &:where([data-size="xl"]) { --_size: var(--text-xl); }
+    &:where([data-size="2xl"]) { --_size: var(--text-2xl); }
+    &:where([data-size="3xl"]) { --_size: var(--text-3xl); }
+    &:where([data-size="4xl"]) { --_size: var(--text-4xl); }
+    &:where([data-size="5xl"]) { --_size: var(--text-5xl); }
+    &:where([data-size="6xl"]) { --_size: var(--text-6xl); }
+  }
+
+  /* leading */
+  .strawberry-text {
+    &:where([data-leading="sm"]) { --_leading: var(--leading-sm); }
+    &:where([data-leading="md"]) { --_leading: var(--leading-md); }
+    &:where([data-leading="lg"]) { --_leading: var(--leading-lg); }
+    &:where([data-leading="xl"]) { --_leading: var(--leading-xl); }
+  }
+
+  /* font */
+  .strawberry-text {
+    &:where([data-font="sans"]) { --_font: var(--font-sans); }
+    &:where([data-font="mono"]) { --_font: var(--font-mono); }
+  }
+
+  /* weight */
+  .strawberry-text {
+    &:where([data-weight="normal"]) { --_weight: 400; }
+    &:where([data-weight="plus"]) { --_weight: 500; }
+  }
+
+  /* variant */
+  .strawberry-text {
+    &:where([data-variant="normal"]) { --_variant: var(--text-surface); }
+    &:where([data-variant="contrast"]) { --_variant: var(--text-surface-contrast); }
+    &:where([data-variant="accent"]) { --_variant: var(--text-accent); }
+    &:where([data-variant="accent-contrast"]) { --_variant: var(--text-accent-contrast); }
+  }
+}

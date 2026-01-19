@@ -1,0 +1,82 @@
+@layer components {
+  .strawberry-frame-root {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    padding: --spacing(1);
+
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    background: var(--surface-1);
+
+    &:where([data-stacked-panels]) {
+      :is(& > *) {
+        &:has(+[data-slot=frame-panel]) {
+          border-bottom-right-radius: 0;
+          border-bottom-left-radius: 0;
+        }
+
+        &:is([data-slot=frame-panel]+[data-slot=frame-panel]) {
+          border-top-left-radius: 0;
+          border-top-right-radius: 0;
+          border-top-width: 0;
+        }
+      }
+    }
+
+    &:where(:not([data-stacked-panels])) {
+      :is(& > *) {
+        &:is([data-slot=frame-panel]+[data-slot=frame-panel]) {
+          margin-top: --spacing(1);
+        }
+      }
+    }
+  }
+
+  .strawberry-frame-panel {
+    position: relative;
+
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--card);
+    background-clip: padding-box;
+    box-shadow: var(--shadow-xs);
+
+    padding: --spacing(5);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: calc(var(--radius-lg) - 1px);
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);
+    }
+  }
+
+  .strawberry-frame-header {
+    display: flex;
+    flex-direction: column;
+
+    padding-inline: --spacing(5);
+    padding-block: --spacing(4);
+  }
+
+  .strawberry-frame-title {
+    font-weight: 500;
+    font-size: var(--text-sm);
+  }
+
+  .strawberry-frame-description {
+    font-size: var(--text-sm);
+    color: var(--text-surface);
+  }
+
+  .strawberry-frame-footer {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(1);
+
+    padding-inline: --spacing(5);
+    padding-block: --spacing(4);
+  }
+}

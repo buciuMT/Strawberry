@@ -1,0 +1,93 @@
+@layer components {
+  .strawberry-switch-root {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+
+    height: --spacing(5.5);
+    width: --spacing(9.5);
+    @media(min-width: 40rem) {
+      height: --spacing(4.5);
+      width: --spacing(7.5);
+    }
+
+    padding-inline: 1px;
+    padding-block: 1px;
+
+    border-radius: 9999px;
+    box-shadow: var(--shadow-xs), 0 0 0 1px var(--input);
+
+    outline: none;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:where(:focus-visible) {
+      box-shadow: var(--ring-focus);
+    }
+
+    &:where([data-checked]) {
+      background-color: var(--accent-6);
+      box-shadow: var(--shadow-xs), 0 0 0 1px var(--accent-9);
+
+      &:where(:focus-visible) {
+        box-shadow: var(--shadow-xs), 0 0 0 1px var(--accent-9), var(--ring-focus);
+      }
+    }
+
+    &:where([data-unchecked]) {
+      background-color: var(--primary);
+    }
+
+    &[data-disabled] {
+      opacity: 0.64;
+    }
+  }
+
+  .strawberry-switch-thumb {
+    pointer-events: none;
+    display: block;
+
+    height: --spacing(5);
+    width: --spacing(5);
+    @media(min-width: 40rem) {
+      height: --spacing(4);
+      width: --spacing(4);
+    }
+
+    border-radius: 9999px;
+
+    background: var(--surface-contrast);
+    box-shadow: var(--shadow-sm);
+
+    transition-property: translate, width;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+    :where(.strawberry-switch-root:active:not([data-disabled])) & {
+      width: --spacing(5.5);
+
+      @media(min-width: 40rem) {
+        width: --spacing(4.5);
+      }
+    }
+
+    &:where([data-unchecked]) {
+      translate: 0;
+    }
+
+    &:where([data-checked]) {
+      translate: --spacing(4);
+
+      @media(min-width: 40rem) {
+        translate: --spacing(3);
+      }
+
+      :where(.strawberry-switch-root:active) & {
+        translate: --spacing(3.5);
+
+        @media(min-width: 40rem) {
+          translate: --spacing(2.5);
+        }
+      }
+    }
+  }
+}

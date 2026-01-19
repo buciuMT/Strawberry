@@ -1,0 +1,286 @@
+@layer components {
+  .strawberry-autocomplete-input {
+    position: relative;
+
+    [data-slot=input-control] {
+      width: 100%;
+    }
+  }
+
+  .strawberry-autocomplete-input [data-slot="autocomplete-input"] {
+    :where(:has(+ :is([data-slot="autocomplete-trigger"], [data-slot="autocomplete-clear"]))) {
+      padding-inline-end: --spacing(7);
+    }
+
+    :where([data-size="sm"] &) {
+      &:where(:has(+ :is([data-slot="autocomplete-trigger"], [data-slot="autocomplete-clear"]))) {
+        padding-inline-end: --spacing(6.5);
+      }
+    }
+  }
+
+  .strawberry-autocomplete-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+
+    border: 1px solid transparent;
+    background: transparent;
+    outline: none;
+    border-radius: var(--radius-md);
+
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+
+    &:hover { opacity: 1; }
+
+    right: --spacing(0.5);
+    width: --spacing(8);
+    height: --spacing(8);
+
+    @media (min-width: 40rem) {
+      width: --spacing(7);
+      height: --spacing(7);
+    }
+
+    :where([data-size="sm"] &) {
+      right: 0;
+    }
+
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        min-width: --spacing(11);
+        min-height: --spacing(11);
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+
+      width: --spacing(4.5);
+      height: --spacing(4.5);
+
+      @media (min-width: 40rem) {
+        width: --spacing(4);
+        height: --spacing(4);
+      }
+    }
+
+    &[data-slot="autocomplete-trigger"]:has(+ [data-slot="autocomplete-clear"]) {
+      display: none;
+    }
+  }
+
+  .strawberry-autocomplete-positioner {
+    z-index: 50;
+    user-select: none;
+  }
+
+  .strawberry-autocomplete-panel {
+    position: relative;
+    display: flex;
+    max-height: 100%;
+
+    transform-origin: var(--transform-origin);
+
+    background-color: var(--popover);
+    background-clip: padding-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    transition:
+      scale 200ms ease,
+      opacity 200ms ease;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: calc(var(--radius-lg) - 1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    &[data-starting-style], &[data-ending-style] {
+      scale: 0.98;
+      opacity: 0;
+    }
+  }
+
+  .strawberry-autocomplete-popup {
+    display: flex;
+    flex-direction: column;
+
+    width: var(--anchor-width);
+    max-width: var(--available-width);
+
+    max-height: min(var(--available-height), 23rem);
+  }
+
+  .strawberry-autocomplete-item {
+    display: flex;
+    align-items: center;
+
+    min-height: --spacing(8);
+    padding-block: --spacing(1);
+    padding-inline: --spacing(2);
+
+    border-radius: var(--radius-sm);
+    cursor: default;
+    user-select: none;
+    outline: none;
+
+    font-size: var(--text-md);
+
+    &[data-highlighted] {
+      background-color: var(--accent-a3);
+      color: var(--accent-11);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: 0.64;
+    }
+
+    @media (min-width: 40rem) {
+      min-height: --spacing(7);
+      font-size: var(--text-sm);
+    }
+  }
+
+  .strawberry-autocomplete-separator {
+    margin-inline: --spacing(2);
+    margin-block: --spacing(1);
+
+    height: 1px;
+    background-color: var(--border);
+
+    &:last-child {
+      display: none;
+    }
+  }
+
+  .strawberry-autocomplete-group-label {
+    padding-block: --spacing(1.5);
+    padding-inline: --spacing(2);
+
+    font-weight: 500;
+    font-size: var(--text-xs);
+    color: var(--text-surface-contrast);
+  }
+
+  .strawberry-autocomplete-empty {
+    text-align: center;
+    font-size: var(--text-md);
+    color: var(--muted-foreground);
+
+    &:not(:empty) {
+      padding: --spacing(2);
+    }
+
+    @media (min-width: 40rem) {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .strawberry-autocomplete-list {
+    &:not(:empty) {
+      padding: --spacing(1);
+      scroll-padding-block: --spacing(1);
+    }
+
+    :where([data-has-overflow-y] &) {
+      padding-inline-end: --spacing(3);
+    }
+  }
+
+  .strawberry-autocomplete-clear {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: --spacing(0.5);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: --spacing(8);
+    height: --spacing(8);
+
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    outline: none;
+    opacity: 0.8;
+
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        min-width: --spacing(11);
+        min-height: --spacing(11);
+      }
+    }
+
+    @media (min-width: 40rem) {
+      width: --spacing(7);
+      height: --spacing(7);
+    }
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+
+      &:not([class*='size-']) {
+        width: --spacing(4.5);
+        height: --spacing(4.5);
+      }
+
+      @media (min-width: 40rem) {
+        &:not([class*='size-']) {
+          width: --spacing(4);
+          height: --spacing(4);
+        }
+      }
+    }
+  }
+
+  .strawberry-autocomplete-status {
+    padding-block: --spacing(2);
+    padding-inline: --spacing(3);
+
+    font-weight: 500;
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
+
+    &:empty {
+      margin: 0;
+      padding: 0;
+    }
+  }
+}

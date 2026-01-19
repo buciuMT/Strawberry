@@ -1,0 +1,120 @@
+@layer components {
+  .strawberry-input-control {
+    position: relative;
+    display: inline-flex;
+    /*width: 100%;*/
+    min-width: fit-content;
+
+    border-radius: var(--radius-md);
+    border: 1px solid var(--input);
+    background-color: var(--primary);
+    background-clip: padding-box;
+    box-shadow: var(--shadow-xs);
+
+    font-size: var(--text-md);
+    @media (min-width: 40rem) {
+      font-size: var(--text-sm);
+      width: auto;
+    }
+
+    transition-property: box-shadow, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:has(:focus-visible) {
+      box-shadow: var(--ring-focus);
+    }
+
+    &:has([aria-invalid="true"]) {
+      box-shadow: var(--ring-destructive);
+    }
+
+    &:has(:focus-visible):has([aria-invalid="true"]) {
+      border-color: var(--danger-8);
+      box-shadow: var(--ring-destructive);
+    }
+
+    &:has(:disabled) {
+      opacity: 0.64;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: calc(var(--radius-md) - 1px);
+    }
+
+    &:not(:has(:disabled)):not(:has(:focus-visible)):not(:has([aria-invalid="true"]))::before {
+      box-shadow: 0 1px rgba(0 0 0 / 0.04);
+    }
+  }
+
+  .strawberry-input {
+    width: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    outline: none;
+    background: transparent;
+    color: var(--text-surface-contrast);
+
+    &::placeholder {
+      color: var(--text-surface);
+    }
+
+    height: --spacing(8.5);
+    line-height: --spacing(8.5);
+    padding-inline: calc(--spacing(3) - 1px);
+
+    @media (min-width: 40rem) {
+      height: --spacing(7.5);
+      line-height: --spacing(7.5);
+    }
+
+    &:where([data-size="sm"]) {
+      height: --spacing(7.5);
+      line-height: --spacing(7.5);
+      padding-inline: calc(--spacing(2.5) - 1px);
+
+      @media (min-width: 40rem) {
+        height: --spacing(6.5);
+        line-height: --spacing(6.5);
+      }
+    }
+
+    &:where([data-size="lg"]) {
+      height: --spacing(9.5);
+      line-height: --spacing(9.5);
+
+      @media (min-width: 40rem) {
+        height: --spacing(8.5);
+        line-height: --spacing(8.5);
+      }
+    }
+
+    &[type="search"] {
+      &::-webkit-search-cancel-button,
+      &::-webkit-search-decoration,
+      &::-webkit-search-results-button,
+      &::-webkit-search-results-decoration {
+        appearance: none;
+      }
+    }
+
+    &[type="file"] {
+      color: var(--muted-foreground);
+      font-size: var(--text-sm);
+
+      &::file-selector-button {
+        margin-inline-end: --spacing(3);
+        background: transparent;
+        font-weight: 500;
+        color: var(--foreground);
+        border: none;
+      }
+    }
+  }
+}

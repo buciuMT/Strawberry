@@ -1,0 +1,32 @@
+{
+  "name": "@strawberry/theme",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./fonts": "./src/fonts/index.css",
+    "./css": "./src/index.css",
+    "./tailwind": "./src/tailwind.css",
+    "./types/icons": "./src/react.d.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -w -p tsconfig.build.json",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@svgr/core": "^8.1.0",
+    "@svgr/plugin-jsx": "^8.1.0",
+    "unplugin-icons": "^22.5.0"
+  },
+  "devDependencies": {
+    "@iconify-json/iconoir": "^1.2.10",
+    "@iconify-json/logos": "^1.2.10",
+    "@strawberry/tsconfig": "workspace:*",
+    "vite": "catalog:"
+  }
+}

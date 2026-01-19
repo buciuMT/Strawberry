@@ -1,0 +1,17 @@
+@layer components {
+  .strawberry-label {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(2);
+
+    font-weight: 500;
+    font-size: var(--text-md);
+    line-height: --spacing(4.5);
+    color: var(--text-surface-contrast);
+
+    @media(min-width: 40rem) {
+      font-size: var(--text-sm);
+      line-height: --spacing(4);
+    }
+  }
+}
