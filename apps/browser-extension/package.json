@@ -1,6 +1,6 @@
 {
   "name": "@strawberry/browser-extension",
-  "description": "manifest.json description",
+  "description": "Strawberry browser extension for AI-powered bookmarking and knowledge capture",
   "private": true,
   "version": "0.0.0",
   "type": "module",
