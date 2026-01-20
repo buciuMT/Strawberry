@@ -2,10 +2,10 @@
 
 import * as v from 'valibot';
 
-import type { Client, Options as Options2, TDataShape } from './client';
+import { buildClientParams, type Client, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { V1FooAuthnBarErrors, V1FooAuthnBarResponses, V1FooBarResponses } from './types.gen';
-import { vV1FooAuthnBarData, vV1FooAuthnBarResponse, vV1FooBarData, vV1FooBarResponse } from './valibot.gen';
+import type { CreateBookmarkRequest, UploadRequest, V1BookmarkCreatePresignedErrors, V1BookmarkCreatePresignedResponses, V1FooAuthnBarErrors, V1FooAuthnBarResponses, V1FooBarResponses, V1FooTestUploadResponses } from './types.gen';
+import { vV1BookmarkCreatePresignedData, vV1BookmarkCreatePresignedResponse, vV1FooAuthnBarData, vV1FooAuthnBarResponse, vV1FooBarData, vV1FooBarResponse, vV1FooTestUploadData, vV1FooTestUploadResponse } from './valibot.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -49,6 +49,27 @@ class HeyApiRegistry<T> {
     }
 }
 
+export class Bookmark extends HeyApiClient {
+    public createPresigned<ThrowOnError extends boolean = false>(parameters: {
+        createBookmarkRequest: CreateBookmarkRequest;
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ key: 'createBookmarkRequest', map: 'body' }] }]);
+        return (options?.client ?? this.client).post<V1BookmarkCreatePresignedResponses, V1BookmarkCreatePresignedErrors, ThrowOnError>({
+            requestValidator: async (data) => await v.parseAsync(vV1BookmarkCreatePresignedData, data),
+            responseValidator: async (data) => await v.parseAsync(vV1BookmarkCreatePresignedResponse, data),
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/v1/bookmark/presigned',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+}
+
 export class Foo extends HeyApiClient {
     public authnBar<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
         return (options?.client ?? this.client).get<V1FooAuthnBarResponses, V1FooAuthnBarErrors, ThrowOnError>({
@@ -68,9 +89,32 @@ export class Foo extends HeyApiClient {
             ...options
         });
     }
+    
+    public testUpload<ThrowOnError extends boolean = false>(parameters: {
+        uploadRequest: UploadRequest;
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ key: 'uploadRequest', map: 'body' }] }]);
+        return (options?.client ?? this.client).post<V1FooTestUploadResponses, unknown, ThrowOnError>({
+            requestValidator: async (data) => await v.parseAsync(vV1FooTestUploadData, data),
+            responseValidator: async (data) => await v.parseAsync(vV1FooTestUploadResponse, data),
+            url: '/v1/foo/test_upload',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
 }
 
 export class V1 extends HeyApiClient {
+    private _bookmark?: Bookmark;
+    get bookmark(): Bookmark {
+        return this._bookmark ??= new Bookmark({ client: this.client });
+    }
+    
     private _foo?: Foo;
     get foo(): Foo {
         return this._foo ??= new Foo({ client: this.client });

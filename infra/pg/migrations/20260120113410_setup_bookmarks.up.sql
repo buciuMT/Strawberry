@@ -1,7 +1,7 @@
 -- Add up migration script here
 CREATE TABLE api."bookmarks" (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL, 
+    user_id TEXT NOT NULL, 
     original_url TEXT NOT NULL,
     s3_key TEXT NOT NULL UNIQUE,
     extension TEXT NOT NULL, 

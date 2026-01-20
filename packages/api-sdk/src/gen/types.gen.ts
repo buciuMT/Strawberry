@@ -12,6 +12,49 @@ export type BarResponse = {
     foo: string;
 };
 
+export type CreateBookmarkRequest = {
+    bookmark_url: string;
+    extension: Extension;
+};
+
+export type Extension = 'html' | 'txt' | 'pdf' | 'webp';
+
+export type PresignedUrlResponse = {
+    key: string;
+    upload_url: string;
+};
+
+export type UploadRequest = {
+    content: string;
+    filename: string;
+};
+
+export type UploadResponse = {
+    bucket: string;
+    key: string;
+    message: string;
+};
+
+export type V1BookmarkCreatePresignedData = {
+    body: CreateBookmarkRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/bookmark/presigned';
+};
+
+export type V1BookmarkCreatePresignedErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+};
+
+export type V1BookmarkCreatePresignedResponses = {
+    200: PresignedUrlResponse;
+};
+
+export type V1BookmarkCreatePresignedResponse = V1BookmarkCreatePresignedResponses[keyof V1BookmarkCreatePresignedResponses];
+
 export type V1FooAuthnBarData = {
     body?: never;
     path?: never;
@@ -47,3 +90,16 @@ export type V1FooBarResponses = {
 };
 
 export type V1FooBarResponse = V1FooBarResponses[keyof V1FooBarResponses];
+
+export type V1FooTestUploadData = {
+    body: UploadRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/foo/test_upload';
+};
+
+export type V1FooTestUploadResponses = {
+    200: UploadResponse;
+};
+
+export type V1FooTestUploadResponse = V1FooTestUploadResponses[keyof V1FooTestUploadResponses];

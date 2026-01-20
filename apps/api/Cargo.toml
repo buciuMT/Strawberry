@@ -26,7 +26,7 @@ opentelemetry_sdk = { version = "0.31.0", features = ["trace", "logs", "experime
 opentelemetry-semantic-conventions = { version = "0.31.0", features = ["semconv_experimental"] }
 opentelemetry-otlp = {version = "0.31.0", features = ["grpc-tonic", "metrics", "logs"] }
 serde.workspace = true
-sqlx = { version = "0.8", features = [ "runtime-tokio", "tls-native-tls", "postgres", "macros" ] }
+sqlx = { version = "0.8", features = [ "runtime-tokio", "tls-native-tls", "postgres", "macros", "uuid", "chrono" ] }
 strawberry_auth.workspace = true
 strawberry_foundation.workspace = true
 strawberry_routes_macro.workspace = true
@@ -49,5 +49,6 @@ tokio-util = { version = "0.7.18", features = ["rt"] }
 async-trait.workspace = true
 aws-config = { version = "1.8.12", features = ["behavior-version-latest"] }
 aws-sdk-s3 = "1.120.0"
-uuid = "1.19.0"
 async-nats = { version = "0.46.0", features = ["jetstream"] }
+uuid = { version = "1.19.0", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }

@@ -12,6 +12,9 @@ pub trait Config {
 pub enum Error {
     #[error(transparent)]
     Unexpected(#[from] sqlx::Error),
+
+    #[error("resource not found")]
+    NotFound,
 }
 
 #[derive(Debug, Clone)]
@@ -30,7 +33,10 @@ impl Db {
 
         tracing::info!("db.connected");
 
-        Ok(Db { pool: pool.clone(), bookmarks: bookmark::BookmarkHub::new(pool) })
+        Ok(Db {
+            pool: pool.clone(),
+            bookmarks: bookmark::BookmarkHub::new(pool),
+        })
     }
 
     #[tracing::instrument(skip(conn))]
