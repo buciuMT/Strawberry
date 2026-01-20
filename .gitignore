@@ -9,3 +9,5 @@ dist/
 !.env.example
 target/
 .volumes
+infra/docker/secrets/dev/
+s3_data/

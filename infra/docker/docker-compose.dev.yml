@@ -1,0 +1,137 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: strawberry-db
+    restart: unless-stopped
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: stbry
+      POSTGRES_DB: strawberry
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_root_pass
+    secrets:
+      - db_root_pass
+      - auth_db_pass
+      - api_db_pass
+    volumes:
+      - pg_volume:/var/lib/postgresql/data:rw
+      - ../pg/postgres.conf:/etc/postgresql/postgresql.conf:ro
+      - ../pg/init:/docker-entrypoint-initdb.d:ro
+    command:
+      [
+        "postgres",
+        "-c",
+        "config_file=/etc/postgresql/postgresql.conf",
+        "-c",
+        "log_statement=none",
+        "-c",
+        "log_min_duration_statement=1000",
+        "-c",
+        "log_connections=on",
+        "-c",
+        "log_disconnections=on",
+      ]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U stbry -d strawberry -h localhost || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 120s
+    networks:
+      - strawberry
+
+  migrator:
+    build:
+      context: .
+      dockerfile: ../pg/migrate.Dockerfile
+    container_name: strawberry-migrator
+    volumes:
+      - ../pg/migrations:/migrations
+    secrets:
+      - db_root_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        # Read the secret and export the connection string
+        export DB_PASS=$(cat /run/secrets/db_root_pass)
+        export DATABASE_URL="postgres://stbry:$${DB_PASS}@db:5432/strawberry"
+
+        echo "The url is: $${DATABASE_URL}"
+        echo "Running migrations..."
+        sqlx migrate run
+    networks:
+      - strawberry
+
+  s3:
+    image: minio/minio:latest
+    container_name: strawberry-s3
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: stbry
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/s3_root_pass
+    secrets:
+      - s3_root_pass
+    volumes:
+      - ./s3_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - strawberry
+
+  clickstack:
+    image: clickhouse/clickstack-all-in-one:latest
+    container_name: strawberry-clickstack
+    ports:
+      - "8081:8080"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - clickstack_db:/data/db
+      - clickstack_data:/var/lib/clickhouse
+      - clickstack_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8123/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - strawberry
+
+secrets:
+  db_root_pass:
+    file: ./secrets/dev/db_root_pass
+  auth_db_pass:
+    file: ./secrets/dev/auth_db_pass
+  api_db_pass:
+    file: ./secrets/dev/api_db_pass
+  s3_root_pass:
+    file: ./secrets/dev/s3_root_pass
+
+networks:
+  strawberry:
+    driver: bridge
+
+volumes:
+  pg_volume:
+    driver: local
+  clickstack_db:
+    driver: local
+  clickstack_data:
+    driver: local
+  clickstack_logs:
+    driver: local

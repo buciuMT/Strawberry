@@ -1,29 +1,24 @@
-.PHONY: all up down restart logs install dev-ui dev-api check fmt setup-env
+all: dev
 
-# Project Setup
-setup-env:
-	find . -name ".env.example" -exec sh -c 'cp -n "{}" "$$(dirname "{}")/.env"' \;
+secrets:
+	./scripts/generate-dev-secrets.sh
 
-install:
-	pnpm install
-
-# Docker
-up:
-	docker compose -f infra/docker/docker.compose.yml up -d
+up: secrets
+	docker compose -f infra/docker/docker-compose.dev.yml up -d
 
 down:
-	docker compose -f infra/docker/docker.compose.yml down
+	docker compose -f infra/docker/docker-compose.dev.yml down -v
+
+logs:
+	docker compose -f infra/docker/docker-compose.dev.yml logs -f
 
 restart: down up
 
-logs:
-	docker compose -f infra/docker/docker.compose.yml logs -f
-
 # Development
-dev-ui:
+app:
 	pnpm turbo dev --filter=@strawberry/app
 
-dev-api:
+api:
 	cd apps/api && cargo run --bin strawberry_api
 
 # Helpers
@@ -35,5 +30,10 @@ fmt:
 	cargo fmt
 	pnpm turbo fmt
 
+MIGRATION_NAME := $(word 2, $(MAKECMDGOALS))
 migrate:
-	./infra/pg/run-migrations.sh
+	@if [ -z "$(MIGRATION_NAME)" ]; then echo "Usage: make migrate <name>"; exit 1; fi
+	sqlx migrate add -t -r $(MIGRATION_NAME) --source infra/pg/migrations
+
+%:
+	@:
