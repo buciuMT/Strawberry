@@ -1,6 +1,8 @@
 use sqlx::PgPool;
 use strawberry_foundation::secret::Secret;
 
+use crate::database::bookmark;
+
 pub trait Config {
     fn db_connection_url(&self) -> &Secret<String>;
     fn db_max_connections(&self) -> u32;
@@ -15,6 +17,7 @@ pub enum Error {
 #[derive(Debug, Clone)]
 pub struct Db {
     pool: PgPool,
+    pub bookmarks: bookmark::BookmarkHub,
 }
 
 impl Db {
@@ -27,7 +30,7 @@ impl Db {
 
         tracing::info!("db.connected");
 
-        Ok(Db { pool })
+        Ok(Db { pool: pool.clone(), bookmarks: bookmark::BookmarkHub::new(pool) })
     }
 
     #[tracing::instrument(skip(conn))]
@@ -39,7 +42,10 @@ impl Db {
 
         tracing::info!("db.connected");
 
-        Ok(Db { pool })
+        Ok(Db {
+            pool: pool.clone(),
+            bookmarks: bookmark::BookmarkHub::new(pool),
+        })
     }
 
     pub fn pool(&self) -> &sqlx::Pool<sqlx::Postgres> {
