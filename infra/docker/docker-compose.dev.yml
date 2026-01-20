@@ -10,8 +10,6 @@ services:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_root_pass
     secrets:
       - db_root_pass
-      - auth_db_pass
-      - api_db_pass
     volumes:
       - pg_volume:/var/lib/postgresql/data:rw
       - ../pg/postgres.conf:/etc/postgresql/postgresql.conf:ro
@@ -115,10 +113,6 @@ services:
 secrets:
   db_root_pass:
     file: ./secrets/dev/db_root_pass
-  auth_db_pass:
-    file: ./secrets/dev/auth_db_pass
-  api_db_pass:
-    file: ./secrets/dev/api_db_pass
   s3_root_pass:
     file: ./secrets/dev/s3_root_pass
 
