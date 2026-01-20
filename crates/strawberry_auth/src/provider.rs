@@ -43,6 +43,7 @@ impl<C: Context> Authenticator for AuthProvider<C> {
     #[tracing::instrument(skip_all)]
     async fn authenticate(&self, headers: &HeaderMap) -> Result<Actor, Error> {
         let token = extract_bearer_token(headers)?;
+        tracing::info!("{}", format!("Jwt: {}", token));
         let header = decode_header(token).map_err(|e| {
             tracing::debug!(error = %e, "auth.invalid_token_header");
             Error::InvalidToken

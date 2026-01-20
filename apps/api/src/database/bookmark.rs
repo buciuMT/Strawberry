@@ -5,6 +5,8 @@ use crate::{
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::models::BookmarkTagRow;
+
 #[derive(Debug, Clone)]
 pub struct BookmarkHub {
     pool: PgPool,
@@ -101,5 +103,75 @@ impl BookmarkHub {
         .fetch_one(&self.pool)
         .await
         .map_err(Error::Unexpected)
+    }
+
+    pub async fn list_bookmarks(
+        &self,
+        user_id: &str,
+        limit: i64,
+        offset: i64,
+        tags: Option<Vec<String>>,
+    ) -> Result<Vec<Bookmark>, Error> {
+        sqlx::query_as::<_, Bookmark>(
+            r#"
+            SELECT DISTINCT 
+                b.id, 
+                b.user_id, 
+                b.original_url, 
+                b.s3_key, 
+                b.extension, 
+                b.status::text as status,
+                b.content_extracted, 
+                b.summary, 
+                b.ai_error, 
+                b.created_at, 
+                b.updated_at
+            FROM api.bookmarks b
+            LEFT JOIN api.bookmark_tags bt ON b.id = bt.bookmark_id
+            LEFT JOIN api.tags t ON bt.tag_id = t.id
+            WHERE b.user_id = $1 
+              AND ($2::TEXT[] IS NULL OR t.name = ANY($2))
+            ORDER BY b.created_at DESC
+            LIMIT $3 OFFSET $4
+            "#,
+        )
+        .bind(user_id)
+        .bind(tags)
+        .bind(limit)
+        .bind(offset)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(Error::Unexpected)
+    }
+
+    pub async fn get_tags_for_list(&self, ids: &[Uuid]) -> Result<Vec<(Uuid, Tag)>, Error> {
+        let rows = sqlx::query_as::<_, BookmarkTagRow>(
+            r#"
+            SELECT 
+                bt.bookmark_id,
+                t.name as tag_name,
+                bt.origin::text as tag_type
+            FROM api.tags t
+            JOIN api.bookmark_tags bt ON t.id = bt.tag_id
+            WHERE bt.bookmark_id = ANY($1)
+            "#,
+        )
+        .bind(ids)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(rows
+            .into_iter()
+            .map(|r| {
+                (
+                    r.bookmark_id,
+                    Tag {
+                        tag_name: r.tag_name,
+                        tag_type: r.tag_type,
+                    },
+                )
+            })
+            .collect())
     }
 }

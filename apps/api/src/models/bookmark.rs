@@ -29,3 +29,21 @@ pub struct BookmarkView {
     pub summary: Option<String>,
     pub status: String,
 }
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+pub struct ListBookmarksQuery {
+    pub page: Option<i64>,
+    pub page_size: Option<i64>,
+    pub tags: Option<String>,
+    pub sort: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+pub struct PreviewBookmark {
+    pub id: Uuid,
+    pub url: String,
+    pub tags: Vec<Tag>,
+    pub summary: Option<String>,
+    pub status: String,
+    pub created_at: DateTime<Utc>,
+}
