@@ -1,11 +1,9 @@
-import { Button } from "@strawberry/ui";
-import { ExternalLink, Lock } from "lucide-react";
-
-const WEBSITE_LOGIN_URL = "localhost:5173";
+import { Button } from '@strawberry/ui';
+import { ExternalLink, Lock } from 'lucide-react';
 
 export function NotAuthenticated() {
   const handleOpenWebsite = () => {
-    window.open(WEBSITE_LOGIN_URL, "_blank");
+    window.open('https://yourapp.com/login', '_blank');
   };
 
   return (
@@ -19,17 +17,15 @@ export function NotAuthenticated() {
           </div>
         </div>
       </div>
-
-      <h1 className="text-sm font-bold mb-1.5 text-foreground/90">
-        Authentication Required
-      </h1>
+      
+      <h1 className="text-sm font-bold mb-1.5 text-foreground/90">Authentication Required</h1>
       <p className="text-[11px] text-muted-foreground mb-5 leading-relaxed max-w-[200px]">
         Connect your Strawberry account to start capturing your knowledge.
       </p>
-
-      <Button
-        onClick={handleOpenWebsite}
-        size="sm"
+      
+      <Button 
+        onClick={handleOpenWebsite} 
+        size="sm" 
         className="w-full gap-2 text-xs font-medium shadow-sm hover:shadow transition-all hover:translate-y-[-1px]"
       >
         <ExternalLink className="h-3.5 w-3.5" />

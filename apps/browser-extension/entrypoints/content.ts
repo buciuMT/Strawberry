@@ -1,5 +1,5 @@
 export default defineContentScript({
-  matches: ["*://*/*"],
+  matches: ["*://*.google.com/*"],
   main() {
     console.log("Strawberry Content Script Loaded");
   },
