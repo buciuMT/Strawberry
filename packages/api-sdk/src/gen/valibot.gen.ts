@@ -10,6 +10,42 @@ export const vBarResponse = v.object({
     foo: v.string()
 });
 
+export const vExtension = v.picklist([
+    'html',
+    'txt',
+    'pdf',
+    'webp'
+]);
+
+export const vCreateBookmarkRequest = v.object({
+    bookmark_url: v.string(),
+    extension: vExtension
+});
+
+export const vPresignedUrlResponse = v.object({
+    key: v.string(),
+    upload_url: v.string()
+});
+
+export const vUploadRequest = v.object({
+    content: v.string(),
+    filename: v.string()
+});
+
+export const vUploadResponse = v.object({
+    bucket: v.string(),
+    key: v.string(),
+    message: v.string()
+});
+
+export const vV1BookmarkCreatePresignedData = v.object({
+    body: vCreateBookmarkRequest,
+    path: v.optional(v.never()),
+    query: v.optional(v.never())
+});
+
+export const vV1BookmarkCreatePresignedResponse = vPresignedUrlResponse;
+
 export const vV1FooAuthnBarData = v.object({
     body: v.optional(v.never()),
     path: v.optional(v.never()),
@@ -28,3 +64,11 @@ export const vV1FooBarData = v.object({
 });
 
 export const vV1FooBarResponse = vBarResponse;
+
+export const vV1FooTestUploadData = v.object({
+    body: vUploadRequest,
+    path: v.optional(v.never()),
+    query: v.optional(v.never())
+});
+
+export const vV1FooTestUploadResponse = vUploadResponse;
