@@ -38,7 +38,49 @@ export default defineBackground(() => {
       // TODO: Implement actual save logic
     }
   });
+
+  // Handle Messages
+  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    console.log("Background received message:", message, "from sender:", sender);
+    if (message.type === "EXECUTE_SNAPSHOT" && sender.tab?.id) {
+      console.log("Background: Saving page as MHTML for tab:", sender.tab.id);
+      savePageAsMHTML(sender.tab.id)
+        .then((mhtmlDataUrl) => {
+          console.log("Background: MHTML success, data length:", mhtmlDataUrl.length);
+          sendResponse({ mhtmlDataUrl });
+        })
+        .catch((err) => {
+          console.error("Background: Page capture failed:", err);
+          sendResponse({ error: err.message });
+        });
+      return true; // Keep message channel open for async response
+    }
+  });
 });
+
+async function savePageAsMHTML(tabId: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    // @ts-expect-error - pageCapture might not be fully typed in wxt/browser
+    browser.pageCapture.saveAsMHTML({ tabId }, async (blob: Blob) => {
+      if (browser.runtime.lastError) {
+        return reject(new Error(browser.runtime.lastError.message));
+      }
+      if (!blob) {
+        return reject(new Error("Failed to capture page: No blob returned"));
+      }
+
+      // Convert Blob to Data URL to send it back via messaging
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        resolve(reader.result as string);
+      };
+      reader.onerror = () => {
+        reject(new Error("Failed to read MHTML blob"));
+      };
+      reader.readAsDataURL(blob);
+    });
+  });
+}
 
 async function syncAuthState() {
   try {
@@ -58,17 +100,11 @@ async function syncAuthState() {
 }
 
 async function handleLogin(token: string) {
-  await Promise.all([
-    isAuthenticated.setValue(true),
-    sessionToken.setValue(token),
-  ]);
+  await Promise.all([isAuthenticated.setValue(true), sessionToken.setValue(token)]);
   console.log("Strawberry: User authenticated");
 }
 
 async function handleLogout() {
-  await Promise.all([
-    isAuthenticated.removeValue(),
-    sessionToken.removeValue(),
-  ]);
+  await Promise.all([isAuthenticated.removeValue(), sessionToken.removeValue()]);
   console.log("Strawberry: User logged out");
 }

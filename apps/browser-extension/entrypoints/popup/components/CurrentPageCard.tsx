@@ -6,6 +6,7 @@ import {
   Tag,
   Loader2,
   ArrowRight,
+  Camera,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -35,6 +36,7 @@ export function CurrentPageCard({
 }: CurrentPageCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -45,18 +47,68 @@ export function CurrentPageCard({
       });
 
       if (tab?.id) {
+        console.log("Popup: Sending EXTRACT_CONTENT to tab:", tab.id);
         const article = (await browser.tabs.sendMessage(tab.id, {
           type: "EXTRACT_CONTENT",
         })) as ExtractedArticle | null;
 
+        console.log("Popup: Sending CAPTURE_FULL_PAGE to tab:", tab.id);
+        const screenshotResponse = await browser.tabs.sendMessage(tab.id, {
+          type: "CAPTURE_FULL_PAGE",
+        });
+
         console.log("Extracted article:", article);
+        console.log("MHTML captured:", !!screenshotResponse?.mhtmlDataUrl);
         // TODO: Send to server
         onBookmark();
       }
     } catch (error) {
-      console.error("Failed to save:", error);
+      console.error("Popup: Failed to save:", error);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleScreenshot = async () => {
+    setIsCapturing(true);
+    try {
+      const [tab] = await browser.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+
+      if (tab?.id) {
+        console.log("Popup: Sending manual CAPTURE_FULL_PAGE to tab:", tab.id);
+        const response = await browser.tabs.sendMessage(tab.id, {
+          type: "CAPTURE_FULL_PAGE",
+        });
+        console.log("Manual MHTML captured:", !!response?.mhtmlDataUrl);
+        if (response?.mhtmlDataUrl) {
+          try {
+            // Convert Data URL to Blob
+            const res = await fetch(response.mhtmlDataUrl);
+            const blob = await res.blob();
+            
+            console.log("Converted to Blob:", blob);
+            
+            // Save/Download the Blob
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `capture-${new Date().toISOString()}.mhtml`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          } catch (e) {
+            console.error("Failed to process MHTML blob:", e);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Popup: Failed to capture screenshot:", error);
+    } finally {
+      setIsCapturing(false);
     }
   };
 
@@ -139,27 +191,46 @@ export function CurrentPageCard({
               </div>
             </div>
           ) : (
-            <div className="pt-1">
+            <div className="flex flex-col gap-2 pt-1">
               <Button
                 onClick={handleSave}
-                disabled={isSaving}
+                disabled={isSaving || isCapturing}
                 className={`relative h-9 w-full gap-2 overflow-hidden font-semibold text-xs shadow-sm transition-all duration-300 ${isSaving ? "bg-primary/90" : "hover:shadow-md hover:ring-2 hover:ring-primary/20"}
                 `}
               >
-                {!isSaving && (
+                {!isSaving && !isCapturing && (
                   <div className="absolute inset-0 animate-shimmer" />
                 )}
 
                 {isSaving ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Saving to Archive...
+                    Saving...
                   </>
                 ) : (
                   <>
                     <Bookmark className="h-3.5 w-3.5 fill-current opacity-80" />
                     Save to Strawberry
                     <ArrowRight className="ml-0.5 h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
+                  </>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={handleScreenshot}
+                disabled={isSaving || isCapturing}
+                className="h-9 w-full gap-2 text-xs transition-all duration-300 hover:bg-muted/50"
+              >
+                {isCapturing ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Capturing...
+                  </>
+                ) : (
+                  <>
+                    <Camera className="h-3.5 w-3.5 opacity-80" />
+                    Capture Screenshot
                   </>
                 )}
               </Button>
