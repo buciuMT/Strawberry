@@ -1,6 +1,5 @@
 use crate::db::Error;
 use sqlx::PgPool;
-use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct BookmarkHub {
@@ -20,8 +19,8 @@ impl BookmarkHub {
     ) -> Result<(), Error> {
         sqlx::query(
             r#"
-            INSERT INTO bookmarks (user_id, original_url, s3_key, extension, status)
-            VALUES ($1, $2, $3, $4, $5)
+            INSERT INTO api.bookmarks (user_id, original_url, s3_key, extension, status)
+            VALUES ($1::TEXT, $2, $3, $4, $5)
             "#,
         )
         .bind(user_id)
@@ -37,11 +36,13 @@ impl BookmarkHub {
     }
 
     pub async fn mark_as_completed(&self, s3_key: &str) -> Result<(), Error> {
-        sqlx::query("UPDATE bookmarks SET status = 'completed', updated_at = NOW() WHERE s3_key = $1")
-            .bind(s3_key)
-            .execute(&self.pool)
-            .await
-            .map_err(Error::Unexpected)?;
+        sqlx::query(
+            "UPDATE api.bookmarks SET status = 'completed', updated_at = NOW() WHERE s3_key = $1",
+        )
+        .bind(s3_key)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
 
         Ok(())
     }

@@ -14,7 +14,9 @@ use crate::s3::BucketType;
 pub const TAG: &str = "Bookmark";
 
 pub fn router<C: Context>() -> OpenApiRouter<C> {
-    OpenApiRouter::new().routes(routes!(create_presigned_url::<C>))
+    OpenApiRouter::new()
+        .routes(routes!(create_presigned_url::<C>))
+        .routes(routes!(notify_upload::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -78,12 +80,13 @@ async fn create_presigned_url<C: Context>(
             StatusCode::INTERNAL_SERVER_ERROR
         })?;
 
-        ctx.db().bookmarks
+    ctx.db()
+        .bookmarks
         .create_pending_bookmark(
-            actor.id(), 
-            &payload.bookmark_url, 
-            &upload_info.key, 
-            &ext_str
+            actor.id(),
+            &payload.bookmark_url,
+            &upload_info.key,
+            &ext_str,
         )
         .await
         .map_err(|e| {
@@ -91,9 +94,43 @@ async fn create_presigned_url<C: Context>(
             StatusCode::INTERNAL_SERVER_ERROR
         })?;
 
-    // 3. Return info to frontend so it can perform the PUT request
     Ok(Json(PresignedUrlResponse {
         upload_url: upload_info.url,
         key: upload_info.key,
     }))
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema)]
+pub struct NotifyUploadRequest {
+    pub s3_key: String,
+}
+
+#[utoipa::path(
+  post, path = "/v1/bookmark/notify",
+  operation_id = "v1.bookmark.notify",
+  tag = TAG,
+  security(("api_jwt_token" = [])),
+  request_body = NotifyUploadRequest,
+  responses(
+    (status = 200, description = "Bookmark marked as completed"),
+    (status = 404, description = "Bookmark not found or not in pending state")
+  )
+)]
+async fn notify_upload<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(_actor): Authorized,
+    Json(payload): Json<NotifyUploadRequest>,
+) -> Result<impl IntoResponse> {
+    ctx.db()
+        .bookmarks
+        .mark_as_completed(&payload.s3_key)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, key = %payload.s3_key, "Failed to notify upload");
+            StatusCode::NOT_FOUND
+        })?;
+
+    tracing::info!(key = %payload.s3_key, "Bookmark confirmed and activated.");
+
+    Ok(StatusCode::OK)
 }
