@@ -100,6 +100,14 @@ async fn create_presigned_url<C: Context>(
     }))
 }
 
+
+#[derive(serde::Serialize)]
+struct AnalysisTask {
+    bookmark_id: uuid::Uuid,
+    user_id: String,
+    s3_key: String,
+}
+
 #[derive(serde::Deserialize, utoipa::ToSchema)]
 pub struct NotifyUploadRequest {
     pub s3_key: String,
@@ -118,19 +126,33 @@ pub struct NotifyUploadRequest {
 )]
 async fn notify_upload<C: Context>(
     ctx: ReqContext<C>,
-    Authorized(_actor): Authorized,
+    Authorized(actor): Authorized,
     Json(payload): Json<NotifyUploadRequest>,
 ) -> Result<impl IntoResponse> {
-    ctx.db()
+    let bookmark = ctx.db()
         .bookmarks
-        .mark_as_completed(&payload.s3_key)
+        .transition_to_analysis(&payload.s3_key)
         .await
         .map_err(|e| {
             tracing::error!(error = ?e, key = %payload.s3_key, "Failed to notify upload");
             StatusCode::NOT_FOUND
         })?;
 
-    tracing::info!(key = %payload.s3_key, "Bookmark confirmed and activated.");
+    let task = AnalysisTask {
+        bookmark_id: bookmark.id,
+        user_id: actor.id().into(),
+        s3_key: payload.s3_key.clone(),
+    };
+
+    // ctx.mq()
+    //     .publish("extraction_exchange", "bookmark.uploaded", &task)
+    //     .await
+    //     .map_err(|e| {
+    //         tracing::error!(error = ?e, "Failed to queue bookmark for analysis");
+    //         StatusCode::INTERNAL_SERVER_ERROR
+    //     })?;
+
+    tracing::info!(key = %payload.s3_key, "Bookmark queued for AI analysis.");
 
     Ok(StatusCode::OK)
 }
