@@ -110,14 +110,31 @@ services:
     networks:
       - strawberry
 
+  nats:
+    image: nats
+    ports:
+      - "8222:8222"
+    command: "--cluster_name NATS --cluster nats://0.0.0.0:6222 --http_port 8222 "
+    networks: ["nats"]
+  nats-api-ai:
+    image: nats
+    command: "--cluster_name NATS --cluster nats://0.0.0.0:6222 --routes=nats://strawberry_api:$(cat /run/secrets/nats_api_ai_password):6222"
+    depends_on: ["nats"]
+    secrets: 
+      - nats_api_ai_password
+
 secrets:
   db_root_pass:
     file: ./secrets/dev/db_root_pass
   s3_root_pass:
     file: ./secrets/dev/s3_root_pass
+  nats_api_ai_password:
+    file: ./secrets/dev/nats_api_ai_password
 
 networks:
   strawberry:
+    driver: bridge
+  nats:
     driver: bridge
 
 volumes:
@@ -128,4 +145,8 @@ volumes:
   clickstack_data:
     driver: local
   clickstack_logs:
+    driver: local 
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
     driver: local

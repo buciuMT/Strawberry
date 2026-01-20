@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use strawberry_foundation::secret::Secret;
 
-use crate::{db, o11y, s3};
+use crate::{db, nats, o11y, s3};
 
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -75,6 +75,10 @@ pub struct AppConfig {
     s3_access_key: String,
     s3_secret_key: String,
     s3_endpoint: String,
+
+    nats_user: String,
+    nats_password: String,
+    nats_endpoint: String,
 }
 
 impl AppConfig {
@@ -117,6 +121,9 @@ impl AppConfig {
             s3_access_key: env_var("S3_ACCESS_KEY")?,
             s3_secret_key: env_var("S3_SECRET_KEY")?,
             s3_endpoint: env_var("S3_ENDPOINT")?,
+            nats_user: env_var("NATS_USER")?,
+            nats_password: env_var("NATS_PASSWORD")?,
+            nats_endpoint: env_var("NATS_ENDPOINT")?,
         })
     }
 }
@@ -227,6 +234,18 @@ impl s3::Config for AppConfig {
     }
     fn s3_endpoint(&self) -> &str {
         &self.s3_endpoint
+    }
+}
+
+impl nats::Config for AppConfig {
+    fn nats_user(&self) -> &str {
+        &self.nats_user
+    }
+    fn nats_password(&self) -> &str {
+        &self.nats_password
+    }
+    fn nats_endpoint(&self) -> &str {
+        &self.nats_password
     }
 }
 
