@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.4.10",
+    "@mozilla/readability": "^0.6.0",
     "@strawberry/api-sdk": "workspace:*",
     "@strawberry/theme": "workspace:*",
     "@strawberry/ui": "workspace:*",

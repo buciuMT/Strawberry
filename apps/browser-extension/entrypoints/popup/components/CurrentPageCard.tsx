@@ -15,6 +15,19 @@ interface CurrentPageCardProps {
   tags: string[];
 }
 
+interface ExtractedArticle {
+  title: string;
+  byline: string | null;
+  dir: string | null;
+  lang: string | null;
+  content: string;
+  textContent: string;
+  length: number;
+  excerpt: string | null;
+  siteName: string | null;
+  publishedTime: string | null;
+}
+
 export function CurrentPageCard({
   isBookmarked,
   onBookmark,
@@ -23,13 +36,28 @@ export function CurrentPageCard({
   const [isHovered, setIsHovered] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
-    // Simulate network delay for effect
-    setTimeout(() => {
+    try {
+      const [tab] = await browser.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+
+      if (tab?.id) {
+        const article = (await browser.tabs.sendMessage(tab.id, {
+          type: "EXTRACT_CONTENT",
+        })) as ExtractedArticle | null;
+
+        console.log("Extracted article:", article);
+        // TODO: Send to server
+        onBookmark();
+      }
+    } catch (error) {
+      console.error("Failed to save:", error);
+    } finally {
       setIsSaving(false);
-      onBookmark();
-    }, 800);
+    }
   };
 
   return (
