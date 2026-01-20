@@ -41,12 +41,13 @@
 - **Framework:** React with TanStack Start (SSR)
 - **Routing:** TanStack Router
 - **Styling:** Tailwind CSS (`@strawberry/theme`)
+- **UI Components:** Shared library (`@strawberry/ui`)
 - **Auth:** Better Auth
 - **State/Data:** TanStack Query
 
 ### Browser Extension (`apps/browser-extension`)
 - **Framework:** WXT (Web Extension Framework)
-- **UI:** React
+- **UI:** React with Shared library (`@strawberry/ui`)
 
 ## 🚀 Getting Started
 
@@ -143,3 +144,4 @@
 *   **Architecture:**
     *   The backend likely follows a modular monolith or service-oriented pattern within the monorepo.
     *   The frontend uses TanStack Start for full-stack React capabilities (SSR/Client).
+    *   **UI Consistency:** Both the web application and browser extension import shared components from `packages/ui` and design tokens from `packages/theme`, ensuring a unified user experience across all touchpoints.
