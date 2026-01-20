@@ -119,6 +119,8 @@ secrets:
     file: ./secrets/dev/auth_db_pass
   api_db_pass:
     file: ./secrets/dev/api_db_pass
+  s3_root_pass:
+    file: ./secrets/dev/s3_root_pass
 
 networks:
   strawberry:
