@@ -1,13 +1,9 @@
-import { Button, Card, Badge } from "@strawberry/ui";
-import {
-  Bookmark,
-  Sparkles,
-  CheckCircle2,
-  Tag,
-  Loader2,
-  ArrowRight,
-} from "lucide-react";
+import { Card } from "@strawberry/ui";
 import { useState } from "react";
+import { PageHeader } from "./current-page-card/PageHeader";
+import { AIInsight } from "./current-page-card/AIInsight";
+import { TagList } from "./current-page-card/TagList";
+import { SaveButton } from "./current-page-card/SaveButton";
 
 interface CurrentPageCardProps {
   isBookmarked: boolean;
@@ -23,18 +19,60 @@ export function CurrentPageCard({
   const [isHovered, setIsHovered] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = () => {
+  // Mock data - in a real app these would come from props or a hook
+  const pageData = {
+    title: "Understanding Context in LLMs",
+    url: "example.com/blog/context-llm",
+    aiInsight: "Large Language Models maintain context through attention mechanisms. This article explores optimization strategies for token windows.",
+  };
+
+  const handleSave = async () => {
     setIsSaving(true);
-    // Simulate network delay for effect
-    setTimeout(() => {
-      setIsSaving(false);
-      onBookmark();
-    }, 800);
+    
+    try {
+      // 1. Get current tab
+      const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+      
+      if (tab?.id) {
+        // 2. Execute script to extract content
+        // Note: In WXT, the content script is already injected if it matches the URL.
+        // We can use executeScript to trigger the logic and get the result immediately.
+        const results = await browser.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: () => {
+            // This function runs in the context of the webpage
+            // We can dispatch a custom event or just return the data if Readability was available here
+            // Since we have a content script already listening, we can also just call its logic
+            
+            // For now, let's assume we want to trigger the extraction 
+            // and we'll use a Promise-based message passing internally or just return a mock
+            return {
+              html: document.documentElement.outerHTML,
+              title: document.title,
+            };
+          }
+        });
+
+        const dump = results[0].result;
+        if (dump) {
+          console.log("Clean HTML extracted:", dump.title);
+          // In a real scenario, we'd pass this to our API
+        }
+      }
+    } catch (error) {
+      console.error("Failed to extract content:", error);
+    } finally {
+      // Simulate network delay for effect
+      setTimeout(() => {
+        setIsSaving(false);
+        onBookmark();
+      }, 800);
+    }
   };
 
   return (
     <Card.Root
-      className={`relative overflow-hidden border-border/60 p-0 shadow-sm transition-all duration-500 ${isBookmarked ? "bg-linear-to-br from-card to-primary/5 ring-1 ring-primary/20" : "hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"}animate-scale-in group`}
+      className={`relative overflow-hidden border-border/60 p-0 shadow-sm transition-all duration-500 ${isBookmarked ? "bg-linear-to-br from-card to-primary/5 ring-1 ring-primary/20" : "hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"} animate-scale-in group`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -44,98 +82,21 @@ export function CurrentPageCard({
       />
 
       <div className="relative space-y-3.5 bg-card/80 p-3.5 backdrop-blur-[2px]">
-        {/* URL and Title Section */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 space-y-1 overflow-hidden">
-            <h3 className="truncate font-semibold text-[13px] text-foreground leading-tight tracking-tight">
-              Understanding Context in LLMs
-            </h3>
-            <p className="truncate font-mono text-[10px] text-muted-foreground/70">
-              example.com/blog/context-llm
-            </p>
-          </div>
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center pt-0.5">
-            {isBookmarked ? (
-              <CheckCircle2 className="h-5 w-5 animate-check-pop text-green-500 drop-shadow-md" />
-            ) : (
-              <div
-                className={`h-2 w-2 rounded-full border border-border transition-all duration-300 ${isHovered ? "scale-125 border-primary/50 bg-primary/50" : "bg-transparent"}`}
-              />
-            )}
-          </div>
-        </div>
+        <PageHeader 
+          title={pageData.title}
+          url={pageData.url}
+          isBookmarked={isBookmarked}
+          isHovered={isHovered}
+        />
 
-        {/* Action / Content Area */}
         <div className="relative min-h-10">
           {isBookmarked ? (
             <div className="animate-slide-up space-y-3">
-              {/* AI Summary Section */}
-              <div className="group/summary relative overflow-hidden rounded-lg border border-border/40 bg-linear-to-br from-muted/40 to-muted/10 p-2.5 backdrop-blur-md transition-colors hover:border-primary/20">
-                <div className="absolute top-0 right-0 p-1 opacity-0 transition-opacity group-hover/summary:opacity-100">
-                  <Sparkles className="h-3 w-3 text-primary/40" />
-                </div>
-
-                <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[10px] text-primary/90 uppercase tracking-wider">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  AI Insight
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Large Language Models maintain context through attention
-                  mechanisms. This article explores optimization strategies for
-                  token windows.
-                </p>
-              </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {tags.map((tag, idx) => (
-                  <Badge
-                    key={tag}
-                    variant="info"
-                    className="h-5 cursor-pointer border border-transparent bg-secondary/30 px-2 text-[9px] transition-all duration-200 hover:border-primary/20 hover:bg-primary/15 hover:text-primary"
-                    style={{
-                      animationDelay: `${idx * 70}ms`,
-                      animationFillMode: "both",
-                    }}
-                  >
-                    <Tag className="mr-1 h-2 w-2 opacity-60" />
-                    {tag}
-                  </Badge>
-                ))}
-                <Badge
-                  variant="outline"
-                  className="h-5 cursor-pointer border-border border-dashed px-2 text-[9px] text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted/50 hover:text-foreground"
-                >
-                  + Add
-                </Badge>
-              </div>
+              <AIInsight content={pageData.aiInsight} />
+              <TagList tags={tags} />
             </div>
           ) : (
-            <div className="pt-1">
-              <Button
-                onClick={handleSave}
-                disabled={isSaving}
-                className={`relative h-9 w-full gap-2 overflow-hidden font-semibold text-xs shadow-sm transition-all duration-300 ${isSaving ? "bg-primary/90" : "hover:shadow-md hover:ring-2 hover:ring-primary/20"}
-                `}
-              >
-                {!isSaving && (
-                  <div className="absolute inset-0 animate-shimmer" />
-                )}
-
-                {isSaving ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Saving to Archive...
-                  </>
-                ) : (
-                  <>
-                    <Bookmark className="h-3.5 w-3.5 fill-current opacity-80" />
-                    Save to Strawberry
-                    <ArrowRight className="ml-0.5 h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
-                  </>
-                )}
-              </Button>
-            </div>
+            <SaveButton onSave={handleSave} isSaving={isSaving} />
           )}
         </div>
       </div>

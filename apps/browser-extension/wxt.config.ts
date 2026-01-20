@@ -6,8 +6,9 @@ import { icons } from '@strawberry/theme/icons';
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    permissions: ['cookies', 'storage', 'contextMenus'],
+    permissions: ['cookies', 'storage', 'contextMenus', 'scripting'],
     host_permissions: [
+      '*://*/*',
       '*://localhost/*',
       '*://*.strawberry.app/*' // Placeholder for production
     ],
