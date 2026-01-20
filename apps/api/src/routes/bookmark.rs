@@ -1,5 +1,6 @@
 use axum::{
     Json,
+    extract::Query,
     http::StatusCode,
     response::{IntoResponse, Result},
 };
@@ -7,8 +8,9 @@ use std::{fmt, time::Duration};
 use strawberry_auth::Authorized;
 use strawberry_routes_macro::routes;
 use utoipa_axum::router::OpenApiRouter;
+use uuid::Uuid;
 
-use crate::models::Bookmark;
+use crate::models::{Bookmark, ListBookmarksQuery, Tag, bookmark::PreviewBookmark};
 use crate::s3::BucketType;
 use crate::{
     context::{Context, ReqContext},
@@ -23,6 +25,7 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(create_presigned_url::<C>))
         .routes(routes!(notify_upload::<C>))
         .routes(routes!(get_bookmark_view::<C>))
+        .routes(routes!(list_bookmark_view::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -195,4 +198,61 @@ async fn get_bookmark_view<C: Context>(
         summary: bookmark.summary,
         status: bookmark.status,
     }))
+}
+
+#[utoipa::path(
+    get,
+    path = "/v1/bookmarks",
+    operation_id = "v1.bookmark.list",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    params(
+        ListBookmarksQuery
+    ),
+    responses(
+        (status = 200, description = "List of bookmarks for the current user", body = [PreviewBookmark]),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn list_bookmark_view<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    Query(params): Query<ListBookmarksQuery>,
+) -> Result<impl IntoResponse> {
+    let page_size = params.page_size.unwrap_or(10);
+    let page = params.page.unwrap_or(1);
+    let offset = (page - 1) * page_size;
+
+    let tags_vec: Option<Vec<String>> = params.tags.map(|s| {
+        s.split(',').map(|t| t.trim().to_string()).collect()
+    });
+
+    let bookmarks: Vec<Bookmark> = ctx
+        .db()
+        .bookmarks
+        .list_bookmarks(actor.id(), page_size, offset, tags_vec)
+        .await?;
+
+    let bookmark_ids: Vec<Uuid> = bookmarks.iter().map(|b| b.id).collect();
+    let all_tags = ctx.db().bookmarks.get_tags_for_list(&bookmark_ids).await?;
+
+    let mut response = Vec::new();
+    for b in bookmarks {
+        let b_tags: Vec<Tag> = all_tags
+            .iter()
+            .filter(|(id, _)| *id == b.id)
+            .map(|(_, tag)| tag.clone())
+            .collect();
+
+        response.push(PreviewBookmark {
+            id: b.id,
+            url: b.original_url,
+            tags: b_tags,
+            summary: b.summary,
+            status: b.status,
+            created_at: b.created_at,
+        });
+    }
+
+    Ok(Json(response))
 }
