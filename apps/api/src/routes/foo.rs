@@ -59,8 +59,6 @@ async fn authn_bar<C: Context>(Authorized(actor): Authorized) -> Result<impl Int
     }))
 }
 
-
-
 #[derive(serde::Deserialize, utoipa::ToSchema)]
 struct UploadRequest {
     filename: String,
@@ -83,15 +81,15 @@ struct UploadResponse {
 )]
 #[tracing::instrument(skip_all)]
 async fn test_upload<C: Context>(
-    ctx: ReqContext<C>, 
-    Json(payload): Json<UploadRequest>
+    ctx: ReqContext<C>,
+    Json(payload): Json<UploadRequest>,
 ) -> Result<impl IntoResponse> {
     let filename = if payload.filename.ends_with(".txt") {
         payload.filename
     } else {
         format!("{}.txt", payload.filename)
     };
-    
+
     let body_bytes = payload.content.into_bytes();
 
     ctx.s3()
@@ -103,11 +101,11 @@ async fn test_upload<C: Context>(
         })?;
 
     Ok((
-        StatusCode::OK, 
-        Json(UploadResponse { 
+        StatusCode::OK,
+        Json(UploadResponse {
             message: "File uploaded successfully".into(),
             bucket: "private".into(),
             key: filename,
-        })
+        }),
     ))
 }

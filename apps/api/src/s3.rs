@@ -1,11 +1,13 @@
 use aws_config::Region;
-use aws_sdk_s3::{config::Credentials, types::ObjectCannedAcl, Client};
+use aws_sdk_s3::presigning::PresigningConfigError;
+use aws_sdk_s3::{Client, config::Credentials, types::ObjectCannedAcl};
+use uuid::Uuid;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("S3 configuration error: {0}")]
     Config(String),
-    
+
     #[error(transparent)]
     S3(#[from] aws_sdk_s3::Error),
 
@@ -20,6 +22,9 @@ pub enum Error {
 
     #[error("Unexpected S3 error: {0}")]
     Unexpected(#[from] anyhow::Error),
+
+    #[error("Presigning configuration error: {0}")]
+    Presigning(#[from] PresigningConfigError),
 }
 
 pub trait Config {
@@ -42,6 +47,12 @@ pub struct S3 {
     client: Client,
     public_bucket: String,
     private_bucket: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct PresignedUpload {
+    pub url: String,
+    pub key: String,
 }
 
 impl S3 {
@@ -67,7 +78,7 @@ impl S3 {
             .build();
 
         let client = Client::from_conf(s3_config);
-        
+
         tracing::info!("s3.connected");
 
         Ok(Self {
@@ -79,14 +90,11 @@ impl S3 {
 
     #[tracing::instrument(skip_all)]
     pub async fn init_buckets(&self) -> Result<(), Error> {
-        let buckets = [
-            &self.public_bucket,
-            &self.private_bucket,
-        ];
-        
+        let buckets = [&self.public_bucket, &self.private_bucket];
+
         for bucket_name in buckets {
             let head_res = self.client.head_bucket().bucket(bucket_name).send().await;
-            
+
             if head_res.is_err() {
                 tracing::info!(bucket = %bucket_name, "s3.creating_bucket");
                 self.client
@@ -95,7 +103,7 @@ impl S3 {
                     .send()
                     .await
                     .map_err(|e| Error::Config(e.to_string()))?;
-                
+
                 tracing::info!(bucket = %bucket_name, "s3.bucket_created");
             } else {
                 tracing::debug!(bucket = %bucket_name, "s3.bucket_already_exists");
@@ -146,5 +154,33 @@ impl S3 {
 
         let data = output.body.collect().await?.into_bytes();
         Ok(data.to_vec())
+    }
+
+    #[tracing::instrument(skip(self))]
+    pub async fn get_upload_params(
+        &self,
+        bucket_type: BucketType,
+        extension: &str,
+        expires: std::time::Duration,
+    ) -> Result<PresignedUpload, Error> {
+        let (bucket_name, _) = self.get_bucket_meta(bucket_type);
+
+        let uuid = Uuid::new_v4();
+        let key = format!("archives/{}.{}", uuid, extension);
+
+        let presigned_req = self
+            .client
+            .put_object()
+            .bucket(bucket_name)
+            .key(&key)
+            .presigned(aws_sdk_s3::presigning::PresigningConfig::expires_in(
+                expires,
+            )?)
+            .await?;
+
+        Ok(PresignedUpload {
+            url: presigned_req.uri().to_string(),
+            key,
+        })
     }
 }

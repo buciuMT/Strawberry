@@ -1,0 +1,99 @@
+use axum::{
+    Json,
+    http::StatusCode,
+    response::{IntoResponse, Result},
+};
+use std::{fmt, time::Duration};
+use strawberry_auth::Authorized;
+use strawberry_routes_macro::routes;
+use utoipa_axum::router::OpenApiRouter;
+
+use crate::context::{Context, ReqContext};
+use crate::s3::BucketType;
+
+pub const TAG: &str = "Bookmark";
+
+pub fn router<C: Context>() -> OpenApiRouter<C> {
+    OpenApiRouter::new().routes(routes!(create_presigned_url::<C>))
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Extension {
+    Html,
+    Txt,
+    Pdf,
+    Webp,
+}
+
+impl fmt::Display for Extension {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let s = match self {
+            Extension::Html => "html",
+            Extension::Txt => "txt",
+            Extension::Pdf => "pdf",
+            Extension::Webp => "webp",
+        };
+        write!(f, "{}", s)
+    }
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema)]
+pub struct CreateBookmarkRequest {
+    pub bookmark_url: String,
+    pub extension: Extension,
+}
+
+#[derive(serde::Serialize, utoipa::ToSchema)]
+pub struct PresignedUrlResponse {
+    pub upload_url: String,
+    pub key: String,
+}
+
+#[utoipa::path(
+  post, path = "/v1/bookmark/presigned",
+  operation_id = "v1.bookmark.create_presigned",
+  tag = TAG,
+  security(("api_jwt_token" = [])),
+  request_body = CreateBookmarkRequest,
+  responses(
+    (status = 200, body = PresignedUrlResponse),
+    (status = 401, description = "Unauthorized")
+  )
+)]
+#[tracing::instrument(skip_all)]
+async fn create_presigned_url<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    Json(payload): Json<CreateBookmarkRequest>,
+) -> Result<impl IntoResponse> {
+    let ext_str = payload.extension.to_string();
+
+    let upload_info = ctx
+        .s3()
+        .get_upload_params(BucketType::Private, &ext_str, Duration::from_secs(600))
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, "failed to generate presigned url");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+        ctx.db().bookmarks
+        .create_pending_bookmark(
+            actor.id(), 
+            &payload.bookmark_url, 
+            &upload_info.key, 
+            &ext_str
+        )
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, "failed to save bookmark");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    // 3. Return info to frontend so it can perform the PUT request
+    Ok(Json(PresignedUrlResponse {
+        upload_url: upload_info.url,
+        key: upload_info.key,
+    }))
+}

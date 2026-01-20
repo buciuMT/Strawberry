@@ -8,6 +8,7 @@ use utoipa_axum::router::OpenApiRouter;
 
 use crate::{config::HttpConfig, context::Context};
 
+mod bookmark;
 mod foo;
 mod healthz;
 
@@ -42,6 +43,7 @@ impl Modify for SecurityAddon {
 pub fn new<C: Context>(ctx: C) -> Router {
     let (router, api) = OpenApiRouter::with_openapi(ApiDoc::openapi())
         .merge(foo::router())
+        .merge(bookmark::router())
         .split_for_parts();
 
     let req_timeout = ctx.config().http_request_timeout();
