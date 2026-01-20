@@ -15,16 +15,23 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@strawberry/api-sdk": "workspace:*",
+    "@strawberry/theme": "workspace:*",
+    "@strawberry/ui": "workspace:*",
+    "lucide-react": "^0.562.0",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "@strawberry/api-sdk": "workspace:*"
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "@iconify-json/iconoir": "^1.2.10",
     "@strawberry/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "^4.1.18",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@wxt-dev/module-react": "^1.1.5",
+    "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
+    "unplugin-icons": "^22.5.0",
     "wxt": "^0.20.13"
   }
 }
