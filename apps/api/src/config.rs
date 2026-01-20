@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use strawberry_foundation::secret::Secret;
 
-use crate::{db, o11y};
+use crate::{db, o11y, s3};
 
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -68,6 +68,13 @@ pub struct AppConfig {
 
     jwt_audience: String,
     jwt_issuer: String,
+
+    s3_region: String,
+    s3_private_bucket: String,
+    s3_public_bucket: String,
+    s3_access_key: String,
+    s3_secret_key: String,
+    s3_endpoint: String,
 }
 
 impl AppConfig {
@@ -104,6 +111,12 @@ impl AppConfig {
             jwt_audience: env_var("JWT_AUDIENCE")?,
             jwt_issuer: env_var("JWT_ISSUER")?,
             jwks_disable_refresher: env_bool("JWKS_DISABLE_REFRESHER").unwrap_or(false),
+            s3_region: env_var("S3_REGION")?,
+            s3_private_bucket: env_var("S3_PRIVATE_BUCKET")?,
+            s3_public_bucket: env_var("S3_PUBLIC_BUCKET")?,
+            s3_access_key: env_var("S3_ACCESS_KEY")?,
+            s3_secret_key: env_var("S3_SECRET_KEY")?,
+            s3_endpoint: env_var("S3_ENDPOINT")?,
         })
     }
 }
@@ -193,6 +206,27 @@ impl strawberry_auth::Config for AppConfig {
 
     fn jwks_disable_refresher(&self) -> bool {
         self.jwks_disable_refresher
+    }
+}
+
+impl s3::Config for AppConfig {
+    fn s3_access_key(&self) -> &str {
+        &self.s3_access_key
+    }
+    fn s3_secret_key(&self) -> &str {
+        &self.s3_secret_key
+    }
+    fn s3_region(&self) -> &str {
+        &self.s3_region
+    }
+    fn s3_public_bucket(&self) -> &str {
+        &self.s3_public_bucket
+    }
+    fn s3_private_bucket(&self) -> &str {
+        &self.s3_private_bucket
+    }
+    fn s3_endpoint(&self) -> &str {
+        &self.s3_endpoint
     }
 }
 
