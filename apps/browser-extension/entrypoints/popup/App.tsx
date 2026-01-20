@@ -29,7 +29,7 @@ function App() {
   };
 
   return (
-    <div className="w-[300px] bg-background text-foreground flex flex-col h-auto min-h-[250px]">
+    <div className="w-[300px] bg-background text-foreground flex flex-col h-auto min-h-[250px] bg-dot-pattern">
       <Header />
 
       <main className="flex-1 p-3 flex flex-col justify-center">
