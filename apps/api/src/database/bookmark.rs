@@ -1,5 +1,9 @@
-use crate::{db::Error, models::Bookmark};
+use crate::{
+    db::Error,
+    models::{Bookmark, Tag},
+};
 use sqlx::PgPool;
+use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct BookmarkHub {
@@ -8,6 +12,44 @@ pub struct BookmarkHub {
 impl BookmarkHub {
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
+    }
+
+    pub async fn get_by_id_and_owner(&self, id: Uuid, user_id: &str) -> Result<Bookmark, Error> {
+        sqlx::query_as::<sqlx::Postgres, Bookmark>(
+            r#"
+            SELECT 
+                id, user_id, original_url, s3_key, extension, 
+                status::text as status, 
+                content_extracted, summary, ai_error, created_at, updated_at
+            FROM api.bookmarks 
+            WHERE id = $1 AND user_id = $2
+            "#,
+        )
+        .bind(id)
+        .bind(user_id)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| match e {
+            sqlx::Error::RowNotFound => Error::NotFound,
+            _ => Error::Unexpected(e.into()),
+        })
+    }
+
+    pub async fn get_tags_for_bookmark(&self, bookmark_id: Uuid) -> Result<Vec<Tag>, Error> {
+        sqlx::query_as::<sqlx::Postgres, Tag>(
+            r#"
+            SELECT 
+                t.name as tag_name, 
+                bt.origin::text as tag_type
+            FROM api.tags t
+            JOIN api.bookmark_tags bt ON t.id = bt.tag_id
+            WHERE bt.bookmark_id = $1
+            "#,
+        )
+        .bind(bookmark_id)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(Error::Unexpected)
     }
 
     pub async fn create_pending_bookmark(
@@ -27,11 +69,11 @@ impl BookmarkHub {
         .bind(original_url)
         .bind(s3_key)
         .bind(extension)
-        .bind("pending_upload") 
+        .bind("pending_upload")
         .execute(&self.pool)
         .await
         .map_err(Error::Unexpected)?;
-    
+
         Ok(())
     }
 

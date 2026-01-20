@@ -3,7 +3,11 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
 
-#[derive(Debug, Serialize, Deserialize, FromRow)]
+use utoipa::ToSchema;
+
+use super::Tag;
+
+#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct Bookmark {
     pub id: Uuid,
     pub user_id: String,
@@ -16,4 +20,12 @@ pub struct Bookmark {
     pub ai_error: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+pub struct BookmarkView {
+    pub bookmark_content: String,
+    pub bookmark_tags: Vec<Tag>,
+    pub summary: Option<String>,
+    pub status: String,
 }

@@ -12,6 +12,9 @@ pub trait Config {
 pub enum Error {
     #[error(transparent)]
     Unexpected(#[from] sqlx::Error),
+
+    #[error("resource not found")]
+    NotFound,
 }
 
 #[derive(Debug, Clone)]
