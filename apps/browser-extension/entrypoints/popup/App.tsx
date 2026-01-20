@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { isAuthenticated } from "../../utils/storage";
+import { useSession, authClient } from "../../utils/auth-client";
+import { sessionToken } from "../../utils/storage";
 import { Header } from "./components/Header";
 import { CurrentPageCard } from "./components/CurrentPageCard";
 import { Footer } from "./components/Footer";
@@ -7,35 +8,26 @@ import { NotAuthenticated } from "./components/NotAuthenticated";
 import "./style.css";
 
 function App() {
-  const [isAuth, setIsAuth] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: session, isPending, refetch } = useSession();
+  const isAuth = !!session;
 
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [tags, setTags] = useState<string[]>(["AI", "Productivity", "Tools"]);
 
   useEffect(() => {
-    // Initial check
-    isAuthenticated.getValue().then((val) => {
-      setIsAuth(val);
-      setIsLoading(false);
+    // Refresh session if the token changes (e.g. background script syncs logout)
+    const unwatch = sessionToken.watch(async () => {
+      await refetch();
     });
-
-    // Watch for changes
-    const unwatch = isAuthenticated.watch((newValue) => {
-      setIsAuth(newValue);
-    });
-
-    return () => {
-      unwatch();
-    };
-  }, []);
+    return () => unwatch();
+  }, [refetch]);
 
   const handleBookmark = () => {
     setIsBookmarked(true);
     // Logic to save bookmark would go here
   };
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="w-[300px] bg-background text-foreground flex flex-col h-[250px] bg-dot-pattern items-center justify-center">
         <div className="animate-pulse text-primary">Loading...</div>

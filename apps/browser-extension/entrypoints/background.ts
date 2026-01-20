@@ -50,6 +50,7 @@ async function syncAuthState() {
         return;
       }
     }
+    // If no cookie is found on any domain, clear the extension storage
     await handleLogout();
   } catch (err) {
     console.error("Failed to sync auth state:", err);
