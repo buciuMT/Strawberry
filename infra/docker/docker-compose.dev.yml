@@ -3,14 +3,19 @@ services:
     image: postgres:18-alpine
     container_name: strawberry-db
     restart: unless-stopped
-    ports:
-      - "5432:5432"
-    env_file:
-      - ../../.env
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: stbry
+      POSTGRES_DB: strawberry
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_root_pass
+    secrets:
+      - db_root_pass
+      - auth_db_pass
+      - api_db_pass
     volumes:
       - pg_volume:/var/lib/postgresql/data:rw
       - ../pg/postgres.conf:/etc/postgresql/postgresql.conf:ro
-      - ../pg/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ../pg/init:/docker-entrypoint-initdb.d:ro
     command:
       [
         "postgres",
@@ -29,7 +34,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          'pg_isready -U "$${POSTGRES_USER:-postgres}" -d "$${POSTGRES_DB:-postgres}" -h localhost || exit 1',
+          "pg_isready -U stbry -d strawberry -h localhost || exit 1",
         ]
       interval: 30s
       timeout: 10s
@@ -38,6 +43,7 @@ services:
     stop_grace_period: 120s
     networks:
       - strawberry
+
 
   clickstack:
     image: clickhouse/clickstack-all-in-one:latest
@@ -58,6 +64,14 @@ services:
       start_period: 40s
     networks:
       - strawberry
+
+secrets:
+  db_root_pass:
+    file: ./secrets/dev/db_root_pass
+  auth_db_pass:
+    file: ./secrets/dev/auth_db_pass
+  api_db_pass:
+    file: ./secrets/dev/api_db_pass
 
 networks:
   strawberry:
