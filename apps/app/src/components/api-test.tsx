@@ -37,7 +37,9 @@ export function GoAPITest(props: { session: Session }) {
     <Card.Root>
       <Card.Header>
         <Card.Title>Go API Auth</Card.Title>
-        <Card.Description>Test authentication against a Go API server</Card.Description>
+        <Card.Description>
+          Test authentication against a Go API server
+        </Card.Description>
       </Card.Header>
       <Card.Panel className="space-y-4">
         <Button
@@ -48,7 +50,9 @@ export function GoAPITest(props: { session: Session }) {
           {apiLoading ? "Testing..." : "Test Go API"}
         </Button>
 
-        {!props.session && <p className="text-sm">Sign in to test the Go API</p>}
+        {!props.session && (
+          <p className="text-sm">Sign in to test the Go API</p>
+        )}
 
         {apiResponse && (
           <div className="rounded-lg p-4">
