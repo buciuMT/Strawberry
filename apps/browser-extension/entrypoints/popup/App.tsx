@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSession, authClient } from "../../utils/auth-client";
+import { useSession } from "../../utils/auth-client";
 import { sessionToken } from "../../utils/storage";
 import { Header } from "./components/Header";
 import { CurrentPageCard } from "./components/CurrentPageCard";
@@ -29,17 +29,17 @@ function App() {
 
   if (isPending) {
     return (
-      <div className="w-[300px] bg-background text-foreground flex flex-col h-[250px] bg-dot-pattern items-center justify-center">
+      <div className="flex h-62.5 w-75 flex-col items-center justify-center bg-background bg-dot-pattern text-foreground">
         <div className="animate-pulse text-primary">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="w-[300px] bg-background text-foreground flex flex-col h-auto min-h-[250px] bg-dot-pattern">
+    <div className="flex h-auto min-h-62.5 w-75 flex-col bg-background bg-dot-pattern text-foreground">
       <Header />
 
-      <main className="flex-1 p-3 flex flex-col justify-center">
+      <main className="flex flex-1 flex-col justify-center p-3">
         {isAuth ? (
           <CurrentPageCard
             isBookmarked={isBookmarked}
@@ -56,4 +56,5 @@ function App() {
   );
 }
 
+// biome-ignore lint/style/noDefaultExport: This is a component
 export default App;
