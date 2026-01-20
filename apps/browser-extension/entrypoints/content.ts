@@ -14,6 +14,7 @@ export default defineContentScript({
             charThreshold: 0,
             keepClasses: false,
           });
+
           const article = reader.parse();
           sendResponse(article);
         } catch (error) {
@@ -23,22 +24,23 @@ export default defineContentScript({
       }
 
       if (message.type === "CAPTURE_FULL_PAGE") {
-        console.log("Content script: Received CAPTURE_FULL_PAGE. Forwarding EXECUTE_SNAPSHOT to background...");
+        console.log(
+          "Content script: Received CAPTURE_FULL_PAGE. Forwarding EXECUTE_SNAPSHOT to background...",
+        );
         // Forward the request to the background script
         // The background script will see the sender.tab.id, which is what we need
         browser.runtime
           .sendMessage({ type: "EXECUTE_SNAPSHOT" })
           .then((response) => {
-             console.log("Content script: Received response from background:", response);
-             sendResponse(response);
+            console.log("Content script: Received response from background:", response);
+            sendResponse(response);
           })
           .catch((error) => {
-             console.error("Content script: Error forwarding message:", error);
-             sendResponse({ error: error.message });
+            console.error("Content script: Error forwarding message:", error);
+            sendResponse({ error: error.message });
           });
         return true; // Async response
       }
     });
   },
 });
-
