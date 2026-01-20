@@ -8,8 +8,13 @@ use strawberry_auth::Authorized;
 use strawberry_routes_macro::routes;
 use utoipa_axum::router::OpenApiRouter;
 
-use crate::context::{Context, ReqContext};
+use crate::models::Bookmark;
 use crate::s3::BucketType;
+use crate::{
+    context::{Context, ReqContext},
+    extractors::BookmarkOwner,
+    models::bookmark::BookmarkView,
+};
 
 pub const TAG: &str = "Bookmark";
 
@@ -17,6 +22,7 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
     OpenApiRouter::new()
         .routes(routes!(create_presigned_url::<C>))
         .routes(routes!(notify_upload::<C>))
+        .routes(routes!(get_bookmark_view::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -100,7 +106,6 @@ async fn create_presigned_url<C: Context>(
     }))
 }
 
-
 #[derive(serde::Serialize)]
 struct AnalysisTask {
     bookmark_id: uuid::Uuid,
@@ -129,7 +134,8 @@ async fn notify_upload<C: Context>(
     Authorized(actor): Authorized,
     Json(payload): Json<NotifyUploadRequest>,
 ) -> Result<impl IntoResponse> {
-    let bookmark = ctx.db()
+    let bookmark = ctx
+        .db()
         .bookmarks
         .transition_to_analysis(&payload.s3_key)
         .await
@@ -138,6 +144,7 @@ async fn notify_upload<C: Context>(
             StatusCode::NOT_FOUND
         })?;
 
+    #[allow(unused)]
     let task = AnalysisTask {
         bookmark_id: bookmark.id,
         user_id: actor.id().into(),
@@ -155,4 +162,37 @@ async fn notify_upload<C: Context>(
     tracing::info!(key = %payload.s3_key, "Bookmark queued for AI analysis.");
 
     Ok(StatusCode::OK)
+}
+
+#[utoipa::path(
+    get,
+    path = "/v1/bookmark/{id}",
+    params(
+        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid") 
+    ),
+    responses(
+        (status = 200, body = Bookmark),
+        (status = 404, description = "Bookmark not found")
+    )
+)]
+async fn get_bookmark_view<C: Context>(
+    ctx: ReqContext<C>,
+    BookmarkOwner(bookmark): BookmarkOwner,
+) -> Result<impl IntoResponse> {
+    let tags = ctx
+        .db()
+        .bookmarks
+        .get_tags_for_bookmark(bookmark.id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, "Failed to fetch tags");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    Ok(Json(BookmarkView {
+        bookmark_content: bookmark.s3_key,
+        bookmark_tags: tags,
+        summary: bookmark.summary,
+        status: bookmark.status,
+    }))
 }
