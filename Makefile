@@ -30,5 +30,10 @@ fmt:
 	cargo fmt
 	pnpm turbo fmt
 
+MIGRATION_NAME := $(word 2, $(MAKECMDGOALS))
 migrate:
-	./infra/pg/run-migrations.sh
+	@if [ -z "$(MIGRATION_NAME)" ]; then echo "Usage: make migrate <name>"; exit 1; fi
+	sqlx migrate add -t -r $(MIGRATION_NAME) --source infra/pg/migrations
+
+%:
+	@:

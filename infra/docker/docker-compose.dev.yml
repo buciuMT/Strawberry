@@ -44,6 +44,53 @@ services:
     networks:
       - strawberry
 
+  migrator:
+    build:
+      context: .
+      dockerfile: ../pg/migrate.Dockerfile
+    container_name: strawberry-migrator
+    volumes:
+      - ../pg/migrations:/migrations
+    secrets:
+      - db_root_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        # Read the secret and export the connection string
+        export DB_PASS=$(cat /run/secrets/db_root_pass)
+        export DATABASE_URL="postgres://stbry:$${DB_PASS}@db:5432/strawberry"
+
+        echo "The url is: $${DATABASE_URL}"
+        echo "Running migrations..."
+        sqlx migrate run
+    networks:
+      - strawberry
+
+  s3:
+    image: minio/minio:latest
+    container_name: strawberry-s3
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: stbry
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/s3_root_pass
+    secrets:
+      - s3_root_pass
+    volumes:
+      - ./s3_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - strawberry
 
   clickstack:
     image: clickhouse/clickstack-all-in-one:latest

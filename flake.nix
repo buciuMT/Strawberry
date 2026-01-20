@@ -41,6 +41,7 @@
             with pkgs;
             [
               cargo-watch
+              sqlx-cli
               pkg-config
               openssl
               hl-log-viewer
