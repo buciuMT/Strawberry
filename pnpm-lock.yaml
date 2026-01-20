@@ -210,6 +210,9 @@ importers:
       react-dom:
         specifier: ^19.2.3
         version: 19.2.3(react@19.2.3)
+      single-file-core:
+        specifier: ^1.5.81
+        version: 1.5.81
     devDependencies:
       '@iconify-json/iconoir':
         specifier: ^1.2.10
@@ -4245,6 +4248,9 @@ packages:
   signal-exit@4.1.0:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
+
+  single-file-core@1.5.81:
+    resolution: {integrity: sha512-3QCJ04k58FEjzaYYrlCYQbCvWD+jwiCpdOSXAQnTAbUer0Rknx5Nv/kUOtYlnZB8MMOTi9Kifzb0MVRz8bDHuw==}
 
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
@@ -9101,6 +9107,8 @@ snapshots:
   shellwords@0.1.1: {}
 
   signal-exit@4.1.0: {}
+
+  single-file-core@1.5.81: {}
 
   sisteransi@1.0.5: {}
 
