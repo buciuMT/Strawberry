@@ -1,64 +1,88 @@
-import { Readability } from "@mozilla/readability";
 import { getPageData } from "single-file-core";
+
+export interface PageData {
+  content: string;
+  title?: string;
+  filename?: string;
+  mimeType?: string;
+  comment?: string;
+  stats?: any;
+}
+
+/**
+ * Extracts the current page content using single-file-core.
+ */
+async function extractPageContent(): Promise<PageData> {
+  const options = {
+    removeScripts: true,
+    removeImports: true,
+    removeVideoSrc: true,
+    compressHTML: true,
+    groupDuplicateImages: true,
+    insertSingleFileComment: false,
+  };
+
+  const pageData = (await getPageData(options, {}, document, window)) as PageData;
+  console.log("Extracted page data:", pageData);
+
+  if (pageData.content) {
+    await lastExtractedArticle.setValue(pageData.content);
+  }
+
+  return pageData;
+}
 
 export default defineContentScript({
   matches: ["<all_urls>"],
   main() {
     console.log("Strawberry Content Script Loaded");
 
-    browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener(async (message) => {
       console.log("Message received in content script:", message);
-      if (message.type === "EXTRACT_CONTENT") {
-        try {
-          const documentClone = document.cloneNode(true) as Document;
-          const reader = new Readability(documentClone, {
-            charThreshold: 0,
-            keepClasses: false,
-          });
-          const options = {
-            removeScripts: true, // Scoate JS-ul pentru a evita erorile la redeschidere
-            removeImports: true, // Curăță importurile HTML inutile
-            removeVideoSrc: true, // Opțional: economisește spațiu scoțând sursele video
-            compressHTML: true, // Minifică rezultatul
-            groupDuplicateImages: true, // Optimizează mărimea dacă aceeași imagine apare de mai multe ori
-            insertSingleFileComment: false,
-          };
 
-          const pageData = await getPageData(options, {}, document, window);
-          console.log("Extracted page data:", pageData);
-          await lastExtractedArticle.setValue(pageData.content || null);
+      switch (message.type) {
+        case "EXTRACT_CONTENT": {
+          try {
+            const pageData = await extractPageContent();
+            if (pageData.content) {
+              console.log("Sending content to background for upload...");
+              const response = await browser.runtime.sendMessage({
+                type: "UPLOAD_CONTENT",
+                payload: {
+                  pageData,
+                  url: window.location.href,
+                  title: pageData.title,
+                },
+              });
 
-          const token = await sessionToken.getValue();
-
-          console.log("Token retrieved:", token);
-
-          sendResponse(true);
-
-          // const article = reader.parse();
-          // sendResponse(article);
-        } catch (error) {
-          console.error("Failed to extract content:", error);
-          sendResponse(null);
+              if (response?.success) {
+                console.log("Content successfully uploaded by background script.");
+              } else {
+                console.error(
+                  "Background script failed to upload content:",
+                  response?.error,
+                );
+              }
+            }
+            return true;
+          } catch (error) {
+            console.error("Failed to extract or upload content:", error);
+            return false;
+          }
         }
-      }
 
-      if (message.type === "CAPTURE_FULL_PAGE") {
-        console.log(
-          "Content script: Received CAPTURE_FULL_PAGE. Forwarding EXECUTE_SNAPSHOT to background...",
-        );
-        // Forward the request to the background script
-        // The background script will see the sender.tab.id, which is what we need
-        browser.runtime
-          .sendMessage({ type: "EXECUTE_SNAPSHOT" })
-          .then((response) => {
-            console.log("Content script: Received response from background:", response);
-            sendResponse(response);
-          })
-          .catch((error) => {
-            console.error("Content script: Error forwarding message:", error);
-            sendResponse({ error: error.message });
-          });
-        return true; // Async response
+        case "CAPTURE_FULL_PAGE": {
+          console.log("Forwarding CAPTURE_FULL_PAGE to background...");
+          try {
+            return await browser.runtime.sendMessage({ type: "EXECUTE_SNAPSHOT" });
+          } catch (error) {
+            console.error("Error forwarding message:", error);
+            return { error: (error as Error).message };
+          }
+        }
+
+        default:
+          return false;
       }
     });
   },

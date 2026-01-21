@@ -16,7 +16,12 @@ export default defineConfig({
       "scripting",
       "pageCapture",
     ],
-    host_permissions: ["*://localhost/*", "*://*.strawberry.app/*", "<all_urls>"],
+    host_permissions: [
+      "*://localhost/*",
+      "*://*.strawberry.app/*",
+      "<all_urls>",
+      "http://localhost/*",
+    ],
   },
   vite: () => ({
     plugins: [tailwindcss(), icons()],

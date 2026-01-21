@@ -1,5 +1,7 @@
 import { browser } from "wxt/browser";
 import { isAuthenticated, sessionToken } from "../utils/storage";
+import { createStrawberryClient } from "@strawberry/api-sdk";
+import { PageData } from "./content";
 
 const COOKIE_NAME = "better-auth.session_token";
 // TODO: Replace with actual production domain when deployed
@@ -55,8 +57,62 @@ export default defineBackground(() => {
         });
       return true; // Keep message channel open for async response
     }
+
+    if (message.type === "UPLOAD_CONTENT") {
+      console.log("Background: Received content to upload", message.payload?.title);
+      uploadCapturedContent(message.payload)
+        .then(() => {
+          console.log("Background: Upload successful");
+          sendResponse({ success: true });
+        })
+        .catch((err) => {
+          console.error("Background: Upload failed:", err);
+          sendResponse({ success: false, error: err.message });
+        });
+      return true; // Keep message channel open for async response
+    }
   });
 });
+
+async function uploadCapturedContent(payload: {
+  pageData: PageData;
+  url: string;
+  title?: string;
+}) {
+  const { pageData, url, title } = payload;
+  const token = await sessionToken.getValue();
+  if (!token) {
+    throw new Error("No session token found");
+  }
+
+  const client = createStrawberryClient({
+    baseUrl: "http://localhost:8080",
+    auth: token,
+  });
+
+  console.log(`Requesting presigned URL for: ${title || url}...`);
+  const { data: presignedData, error: presignedError } =
+    await client.v1.bookmark.createPresigned({
+      createBookmarkRequest: {
+        bookmark_url: url,
+        extension: "html",
+      },
+    });
+
+  if (presignedError || !presignedData) {
+    throw new Error(`Failed to get presigned URL: ${presignedError?.toString()}`);
+  }
+
+  console.log("Uploading content to:", presignedData.upload_url);
+  const uploadResponse = await fetch(presignedData.upload_url, {
+    method: "PUT",
+    body: pageData.content,
+  });
+
+  if (!uploadResponse.ok) {
+    throw new Error(`Failed to upload to S3: ${uploadResponse.statusText}`);
+  }
+}
 
 async function savePageAsMHTML(tabId: number): Promise<string> {
   return new Promise((resolve, reject) => {
