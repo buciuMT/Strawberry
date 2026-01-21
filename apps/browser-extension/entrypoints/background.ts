@@ -1,7 +1,7 @@
 import { browser } from "wxt/browser";
 import { isAuthenticated, sessionToken } from "../utils/storage";
 import { createStrawberryClient } from "@strawberry/api-sdk";
-import { PageData } from "./content";
+import type { PageData } from "./content";
 
 const COOKIE_NAME = "better-auth.session_token";
 // TODO: Replace with actual production domain when deployed
@@ -80,15 +80,8 @@ async function uploadCapturedContent(payload: {
   title?: string;
 }) {
   const { pageData, url, title } = payload;
-  const token = await sessionToken.getValue();
-  if (!token) {
-    throw new Error("No session token found");
-  }
 
-  const client = createStrawberryClient({
-    baseUrl: "http://localhost:8080",
-    auth: token,
-  });
+  const client = await createApiClient();
 
   console.log(`Requesting presigned URL for: ${title || url}...`);
   const { data: presignedData, error: presignedError } =
@@ -136,6 +129,51 @@ async function savePageAsMHTML(tabId: number): Promise<string> {
       reader.readAsDataURL(blob);
     });
   });
+}
+
+async function createApiClient() {
+  const token = await sessionToken.getValue();
+  if (!token) {
+    throw new Error("No session token found");
+  }
+
+  const session = await authClient.getSession();
+
+  if (!session?.data) {
+    throw new Error("User is not authenticated");
+  }
+
+  const jwtToken = await getJwtToken(token);
+  console.log(jwtToken);
+
+  if (!jwtToken) {
+    throw new Error("Failed to retrieve JWT token");
+  }
+
+  return createStrawberryClient({
+    baseUrl: "http://localhost:8080",
+    auth: jwtToken,
+  });
+}
+
+async function getJwtToken(sessionToken: string): Promise<string | null> {
+  try {
+    for (const domain of AUTH_DOMAINS) {
+      const response = await fetch(`${domain}/api/auth/token`, {
+        method: "GET",
+        headers: {
+          Cookie: `${COOKIE_NAME}=${sessionToken}`,
+        },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        return data.token;
+      }
+    }
+  } catch (err) {
+    console.error("Failed to fetch JWT token:", err);
+  }
+  return null;
 }
 
 async function syncAuthState() {
