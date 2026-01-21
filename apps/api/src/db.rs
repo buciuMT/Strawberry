@@ -1,3 +1,5 @@
+use axum::response::{IntoResponse, Response};
+use reqwest::StatusCode;
 use sqlx::PgPool;
 use strawberry_foundation::secret::Secret;
 
@@ -12,6 +14,26 @@ pub trait Config {
 pub enum Error {
     #[error(transparent)]
     Unexpected(#[from] sqlx::Error),
+
+    #[error("resource not found")]
+    NotFound,
+}
+
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        let (status, message) = match self {
+            Error::NotFound => (StatusCode::NOT_FOUND, "Resource not found"),
+            Error::Unexpected(ref e) => {
+                tracing::error!(error = %e, "internal_db_error");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "An internal database error occurred",
+                )
+            }
+        };
+
+        (status, message).into_response()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -30,7 +52,10 @@ impl Db {
 
         tracing::info!("db.connected");
 
-        Ok(Db { pool: pool.clone(), bookmarks: bookmark::BookmarkHub::new(pool) })
+        Ok(Db {
+            pool: pool.clone(),
+            bookmarks: bookmark::BookmarkHub::new(pool),
+        })
     }
 
     #[tracing::instrument(skip(conn))]

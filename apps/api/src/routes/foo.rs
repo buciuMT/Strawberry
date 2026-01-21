@@ -9,7 +9,6 @@ use utoipa_axum::router::OpenApiRouter;
 
 use crate::context::{Context, ReqContext};
 use crate::s3::BucketType as MyBucketType;
-use aws_sdk_s3::types::BucketType;
 
 pub const TAG: &str = "Foo";
 pub const TAG_DESCRIPTION: &str = "Foo-related endpoints";
