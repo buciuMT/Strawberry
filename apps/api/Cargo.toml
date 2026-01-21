@@ -52,3 +52,4 @@ aws-sdk-s3 = "1.120.0"
 async-nats = { version = "0.46.0", features = ["jetstream"] }
 uuid = { version = "1.19.0", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
+bytes = "1.11.0"

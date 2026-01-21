@@ -1,8 +1,8 @@
 use async_nats;
+use bytes::Bytes;
 
 pub trait Config {
-    fn nats_user(&self) -> &str;
-    fn nats_password(&self) -> &str;
+    fn nats_token(&self) -> &str;
     fn nats_endpoint(&self) -> &str;
 }
 
@@ -17,20 +17,21 @@ pub enum Error {
     #[error("Nats unknow Error")]
     Nats,
     #[error(transparent)]
-    NatsError(anyhow::Error),
-}
-
-impl From<async_nats::error::Error<async_nats::ConnectErrorKind>> for Error {
-    fn from(error: async_nats::error::Error<async_nats::ConnectErrorKind>) -> Error {
-        tracing::error!("Nats issued error: {}", error.to_string());
-        Error::Nats
-    }
+    NatsErrorConnect(#[from] async_nats::ConnectError),
+    #[error(transparent)]
+    NatsPublishError(#[from] async_nats::PublishError),
+    #[error(transparent)]
+    NatsCreateStreamError(#[from] async_nats::jetstream::context::CreateStreamError),
+    #[error[transparent]]
+    NatsJetstreamPublishError(
+        #[from] async_nats::error::Error<async_nats::jetstream::context::PublishErrorKind>,
+    ),
 }
 
 impl Nats {
     pub async fn from_config(config: &impl Config) -> Result<Nats, Error> {
         let client = async_nats::ConnectOptions::new()
-            .user_and_password(config.nats_user().into(), config.nats_password().into())
+            .token(config.nats_token().into())
             .connect(config.nats_endpoint())
             .await?;
         let jetstream = async_nats::jetstream::new(client);
@@ -40,11 +41,11 @@ impl Nats {
                 max_messages: 10_000,
                 ..Default::default()
             })
-            .await
-            .map_err(|_| Error::Nats)?;
+            .await?;
         Ok(Self { jetstream })
     }
-    fn get_jetstream(&mut self) -> &async_nats::jetstream::Context {
-        &mut self.jetstream
+    async fn publish(&self, subject: async_nats::Subject, payload: Bytes) -> Result<(), Error> {
+        self.jetstream.publish(subject, payload).await?;
+        Ok(())
     }
 }

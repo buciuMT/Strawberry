@@ -3,7 +3,10 @@ all: dev
 secrets:
 	./scripts/generate-dev-secrets.sh
 
-up: secrets
+enviroment: secrets
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/
+
+up: enviroment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
 
 down:

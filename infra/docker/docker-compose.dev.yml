@@ -110,18 +110,19 @@ services:
     networks:
       - strawberry
 
-  nats:
-    image: nats
-    ports:
-      - "8222:8222"
-    command: "--cluster_name NATS --cluster nats://0.0.0.0:6222 --http_port 8222 "
-    networks: ["nats"]
   nats-api-ai:
     image: nats
-    command: "--cluster_name NATS --cluster nats://0.0.0.0:6222 --routes=nats://strawberry_api:$(cat /run/secrets/nats_api_ai_password):6222"
-    depends_on: ["nats"]
+    ports:
+      - "4222:4222"
+    command: "-config /nats.conf"
+    volumes:
+      - "./nats.conf:/nats.conf"
     secrets: 
       - nats_api_ai_password
+    env_file:
+        - .env
+    networks:
+        - strawberry
 
 secrets:
   db_root_pass:
