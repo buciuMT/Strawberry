@@ -29,7 +29,7 @@ export interface ExtractedArticle {
 }
 
 export interface BookmarkData {
-  article: ExtractedArticle | null;
+  article: ExtractedArticle | string | null;
   mhtml: string | null;
 }
 
@@ -51,20 +51,23 @@ export function CurrentPageCard({
 
       if (tab?.id) {
         console.log("Popup: Sending EXTRACT_CONTENT to tab:", tab.id);
-        const article = (await browser.tabs.sendMessage(tab.id, {
+        await browser.tabs.sendMessage(tab.id, {
           type: "EXTRACT_CONTENT",
-        })) as ExtractedArticle | null;
+          // })) as ExtractedArticle | null;
+        });
 
         console.log("Popup: Sending CAPTURE_FULL_PAGE to tab:", tab.id);
         const screenshotResponse = await browser.tabs.sendMessage(tab.id, {
           type: "CAPTURE_FULL_PAGE",
         });
 
+        const article = await browser.storage.local.get("lastExtractedArticle");
+
         console.log("Extracted article:", article);
         console.log("MHTML captured:", !!screenshotResponse?.mhtmlDataUrl);
 
         onBookmark({
-          article,
+          article: article.lastExtractedArticle as string,
           mhtml: screenshotResponse?.mhtmlDataUrl || null,
         });
       }
