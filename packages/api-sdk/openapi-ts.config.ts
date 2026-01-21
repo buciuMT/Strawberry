@@ -31,9 +31,9 @@ export default defineConfig({
       name: "valibot",
       exportFromIndex: true,
     },
-    {
-      name: "@tanstack/react-query",
-      exportFromIndex: true,
-    },
+    // {
+    //   name: "@tanstack/react-query",
+    //   exportFromIndex: true,
+    // },
   ],
 });

@@ -1,15 +1,26 @@
-import { defineConfig } from 'wxt';
-import tailwindcss from '@tailwindcss/vite';
-import { icons } from '@strawberry/theme/icons';
+import { defineConfig } from "wxt";
+import tailwindcss from "@tailwindcss/vite";
+import { icons } from "@strawberry/theme/icons";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: ["@wxt-dev/module-react"],
   manifest: {
-    permissions: ['cookies', 'storage', 'contextMenus'],
+    permissions: [
+      "cookies",
+      "storage",
+      "contextMenus",
+      "tabs",
+      "activeTab",
+      "desktopCapture",
+      "scripting",
+      "pageCapture",
+    ],
     host_permissions: [
-      '*://localhost/*',
-      '*://*.strawberry.app/*' // Placeholder for production
+      "*://localhost/*",
+      "*://*.strawberry.app/*",
+      "<all_urls>",
+      "http://localhost/*",
     ],
   },
   vite: () => ({

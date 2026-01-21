@@ -13,7 +13,7 @@ export function Header() {
       <div className="flex items-center gap-1.5">
         <Button 
           variant="ghost" 
-          size="icon" 
+          size="sm" 
           className="h-7 w-7 rounded-full hover:bg-muted/60 transition-colors"
         >
           <Settings className="h-3.5 w-3.5 text-muted-foreground" />

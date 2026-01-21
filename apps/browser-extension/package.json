@@ -16,13 +16,15 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.4.10",
+    "@mozilla/readability": "^0.6.0",
     "@strawberry/api-sdk": "workspace:*",
     "@strawberry/theme": "workspace:*",
     "@strawberry/ui": "workspace:*",
     "better-auth": "^1.4.10",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "single-file-core": "^1.5.81"
   },
   "devDependencies": {
     "@iconify-json/iconoir": "^1.2.10",
