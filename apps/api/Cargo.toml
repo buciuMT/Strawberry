@@ -51,4 +51,5 @@ aws-config = { version = "1.8.12", features = ["behavior-version-latest"] }
 aws-sdk-s3 = "1.120.0"
 uuid = { version = "1.19.0", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
+pgvector = { version = "0.4", features = ["sqlx"] }
 
