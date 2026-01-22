@@ -1,5 +1,5 @@
 import { browser } from "wxt/browser";
-import { isAuthenticated, sessionToken } from "../utils/storage";
+import { isAuthenticated, sessionToken, bookmarkStatuses } from "../utils/storage";
 import { createStrawberryClient } from "@strawberry/api-sdk";
 import type { PageData } from "./content";
 
@@ -44,19 +44,6 @@ export default defineBackground(() => {
   // Handle Messages
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     console.log("Background received message:", message, "from sender:", sender);
-    if (message.type === "EXECUTE_SNAPSHOT" && sender.tab?.id) {
-      console.log("Background: Saving page as MHTML for tab:", sender.tab.id);
-      savePageAsMHTML(sender.tab.id)
-        .then((mhtmlDataUrl) => {
-          console.log("Background: MHTML success, data length:", mhtmlDataUrl.length);
-          sendResponse({ mhtmlDataUrl });
-        })
-        .catch((err) => {
-          console.error("Background: Page capture failed:", err);
-          sendResponse({ error: err.message });
-        });
-      return true; // Keep message channel open for async response
-    }
 
     if (message.type === "UPLOAD_CONTENT") {
       console.log("Background: Received content to upload", message.payload?.title);
@@ -81,54 +68,55 @@ async function uploadCapturedContent(payload: {
 }) {
   const { pageData, url, title } = payload;
 
-  const client = await createApiClient();
-
-  console.log(`Requesting presigned URL for: ${title || url}...`);
-  const { data: presignedData, error: presignedError } =
-    await client.v1.bookmark.createPresigned({
-      createBookmarkRequest: {
-        bookmark_url: url,
-        extension: "html",
-      },
+  try {
+    const currentStatuses = await bookmarkStatuses.getValue();
+    await bookmarkStatuses.setValue({
+      ...currentStatuses,
+      [url]: { status: "saving", timestamp: Date.now() },
     });
 
-  if (presignedError || !presignedData) {
-    throw new Error(`Failed to get presigned URL: ${presignedError?.toString()}`);
-  }
+    const client = await createApiClient();
 
-  console.log("Uploading content to:", presignedData.upload_url);
-  const uploadResponse = await fetch(presignedData.upload_url, {
-    method: "PUT",
-    body: pageData.content,
-  });
+    console.log(`Requesting presigned URL for: ${title || url}...`);
+    const { data: presignedData, error: presignedError } =
+      await client.v1.bookmark.createPresigned({
+        createBookmarkRequest: {
+          bookmark_url: url,
+          extension: "html",
+        },
+      });
 
-  if (!uploadResponse.ok) {
-    throw new Error(`Failed to upload to S3: ${uploadResponse.statusText}`);
-  }
-}
+    if (presignedError || !presignedData) {
+      throw new Error(
+        `Failed to get presigned URL: ${presignedError?.toString()}`,
+      );
+    }
 
-async function savePageAsMHTML(tabId: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    // @ts-expect-error - pageCapture might not be fully typed in wxt/browser
-    browser.pageCapture.saveAsMHTML({ tabId }, async (blob: Blob) => {
-      if (browser.runtime.lastError) {
-        return reject(new Error(browser.runtime.lastError.message));
-      }
-      if (!blob) {
-        return reject(new Error("Failed to capture page: No blob returned"));
-      }
-
-      // Convert Blob to Data URL to send it back via messaging
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        resolve(reader.result as string);
-      };
-      reader.onerror = () => {
-        reject(new Error("Failed to read MHTML blob"));
-      };
-      reader.readAsDataURL(blob);
+    console.log("Uploading content to:", presignedData.upload_url);
+    const uploadResponse = await fetch(presignedData.upload_url, {
+      method: "PUT",
+      body: pageData.content,
     });
-  });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`Failed to upload to S3: ${uploadResponse.statusText}`);
+    }
+
+    // Update status to saved
+    const statusesAfterUpload = await bookmarkStatuses.getValue();
+    await bookmarkStatuses.setValue({
+      ...statusesAfterUpload,
+      [url]: { status: "saved", timestamp: Date.now() },
+    });
+  } catch (error) {
+    // Update status to error
+    const statusesAfterError = await bookmarkStatuses.getValue();
+    await bookmarkStatuses.setValue({
+      ...statusesAfterError,
+      [url]: { status: "error", timestamp: Date.now() },
+    });
+    throw error;
+  }
 }
 
 async function createApiClient() {
