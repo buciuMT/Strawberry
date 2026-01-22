@@ -21,6 +21,9 @@ app:
 api:
 	cd apps/api && cargo run --bin strawberry_api
 
+ext:
+	cd apps/browser-extension && pnpm dev
+
 # Helpers
 check:
 	cargo check

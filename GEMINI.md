@@ -15,10 +15,12 @@
 *   **Search & Discovery:** Full-text search across titles, content, and tags.
 *   **Organization:** Nested collections, folders, and visual previews (screenshots).
 
-### Roadmap Phases
+### Roadmap & Status
 *   **Phase 1 (MVP):** Auth, Extension, Content Processing, Search, Visual Previews.
 *   **Phase 2:** Semantic Search (Vector embeddings), Import/Export, Dark Mode.
 *   **Phase 3:** Collaboration, Mobile Apps, Advanced AI (Recommendations).
+
+> For detailed tracking, see [docs/BACKLOG.md](./docs/BACKLOG.md) and [docs/FEATURES.md](./docs/FEATURES.md).
 
 ## 🛠 Tech Stack
 
@@ -36,6 +38,7 @@
     - `strawberry_auth`: Authentication logic
     - `strawberry_foundation`: Core utilities (clock, random, secrets)
     - `strawberry_tracing`: O11y setup
+    - `strawberry_routes_macro`: Proc-macros for routing
 
 ### Frontend (`apps/app`)
 - **Framework:** React with TanStack Start (SSR)
@@ -62,6 +65,7 @@
 1.  **Environment Setup:**
     ```bash
     make setup-env  # Copies .env.example to .env recursively
+    make secrets    # Generates development secrets
     ```
 
 2.  **Install Dependencies:**
@@ -75,41 +79,21 @@
     make migrate    # Runs database migrations
     ```
 
-### Running the Application
+### Development Workflow
 
-*   **Frontend (App):**
-    ```bash
-    make dev-ui
-    # OR
-    pnpm turbo dev --filter=@strawberry/app
-    ```
-
-*   **Backend (API):**
-    ```bash
-    make dev-api
-    # OR
-    cd apps/api && cargo run --bin strawberry_api
-    ```
-
-*   **Browser Extension:**
-    ```bash
-    cd apps/browser-extension
-    pnpm dev        # Starts WXT dev server (Chromium)
-    pnpm dev:firefox
-    ```
-
-### Common Commands (`Makefile`)
+Use the `Makefile` for common tasks:
 
 | Command | Description |
 | :--- | :--- |
-| `make setup-env` | Initialize `.env` files from templates |
-| `make install` | Install Node dependencies via pnpm |
-| `make up` | Start Docker infrastructure (detached) |
-| `make down` | Stop Docker infrastructure |
-| `make logs` | View Docker logs |
-| `make migrate` | Run SQL migrations |
-| `make check` | Run `cargo check` and `pnpm typecheck` |
+| `make app` | Start the **Frontend** (TanStack Start) |
+| `make api` | Start the **Backend** (Rust/Axum) |
+| `make ext` | Start the **Browser Extension** (WXT) |
+| `make check` | Run type checking and cargo check |
 | `make fmt` | Format code (Rust & TS/JS) |
+| `make up` | Start Docker infrastructure (Postgres, S3) |
+| `make down` | Stop Docker infrastructure |
+| `make migrate` | Run pending SQL migrations |
+| `make secrets` | Generate fresh dev secrets |
 
 ## 📂 Project Structure
 
@@ -125,14 +109,15 @@
 - **`strawberry_routes_macro/`**: Proc-macros for routing.
 
 ### `packages/` (Node Workspace Members)
-- **`api-sdk/`**: TypeScript client for the API.
+- **`api-sdk/`**: TypeScript client for the API (OpenAPI).
 - **`ui/`**: Shared React component library.
 - **`theme/`**: Design tokens, Tailwind config, and fonts.
 - **`form-kit/`**: Form logic and components.
 - **`utils/`**: Shared TypeScript utilities.
+- **`tsconfig/`**: Shared TypeScript configurations.
 
 ### `infra/`
-- **`docker/`**: `docker.compose.yml`
+- **`docker/`**: Docker Compose configurations.
 - **`pg/`**: PostgreSQL configuration and migrations.
 
 ## 📝 Conventions
@@ -142,6 +127,6 @@
     *   **Rust:** `cargo fmt` and `cargo clippy`.
     *   **TS/JS:** `biome` (configured in `biome.jsonc`).
 *   **Architecture:**
-    *   The backend likely follows a modular monolith or service-oriented pattern within the monorepo.
-    *   The frontend uses TanStack Start for full-stack React capabilities (SSR/Client).
-    *   **UI Consistency:** Both the web application and browser extension import shared components from `packages/ui` and design tokens from `packages/theme`, ensuring a unified user experience across all touchpoints.
+    *   **Backend:** Modular monolith with Rust crates.
+    *   **Frontend:** TanStack Start for full-stack React (SSR/Client).
+    *   **Shared UI:** Both the web application and browser extension import shared components from `packages/ui` and design tokens from `packages/theme`, ensuring a unified user experience.
