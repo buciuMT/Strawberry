@@ -17,6 +17,7 @@ use crate::{
     extractors::BookmarkOwner,
     models::bookmark::BookmarkView,
 };
+use chrono::{DateTime, Utc};
 
 pub const TAG: &str = "Bookmark";
 
@@ -26,6 +27,7 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(notify_upload::<C>))
         .routes(routes!(get_bookmark_view::<C>))
         .routes(routes!(list_bookmark_view::<C>))
+        .routes(routes!(check_if_website_is_bookmarked::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -223,9 +225,9 @@ async fn list_bookmark_view<C: Context>(
     let page = params.page.unwrap_or(1);
     let offset = (page - 1) * page_size;
 
-    let tags_vec: Option<Vec<String>> = params.tags.map(|s| {
-        s.split(',').map(|t| t.trim().to_string()).collect()
-    });
+    let tags_vec: Option<Vec<String>> = params
+        .tags
+        .map(|s| s.split(',').map(|t| t.trim().to_string()).collect());
 
     let bookmarks: Vec<Bookmark> = ctx
         .db()
@@ -255,4 +257,49 @@ async fn list_bookmark_view<C: Context>(
     }
 
     Ok(Json(response))
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema)]
+pub struct CheckBookmarkRequest {
+    bookmark_url: String,
+}
+
+#[derive(serde::Serialize, utoipa::ToSchema)]
+pub struct CheckBookmarkResponse {
+    bookmark_url: String,
+    status: String,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+}
+
+#[utoipa::path(
+    post,
+    path = "/v1/bookmark/check",
+    operation_id = "v1.bookmark.check",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    request_body = CheckBookmarkRequest,
+    responses(
+        (status = 200, description = "Bookmark found", body = CheckBookmarkResponse),
+        (status = 404, description = "Website is not bookmarked by this user"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn check_if_website_is_bookmarked<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    Json(payload): Json<CheckBookmarkRequest>,
+) -> Result<impl IntoResponse> {
+    let bookmark: Bookmark = ctx
+        .db()
+        .bookmarks
+        .get_by_url_and_owner(&payload.bookmark_url, actor.id())
+        .await?;
+
+    Ok(Json(CheckBookmarkResponse {
+        bookmark_url: bookmark.original_url,
+        status: bookmark.status,
+        created_at: bookmark.created_at,
+        updated_at: bookmark.updated_at,
+    }))
 }

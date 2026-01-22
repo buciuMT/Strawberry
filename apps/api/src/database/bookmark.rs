@@ -174,4 +174,29 @@ impl BookmarkHub {
             })
             .collect())
     }
+
+    pub async fn get_by_url_and_owner(
+        &self,
+        url: &String,
+        user_id: &str,
+    ) -> Result<Bookmark, Error> {
+        sqlx::query_as::<sqlx::Postgres, Bookmark>(
+            r#"
+            SELECT 
+                id, user_id, original_url, s3_key, extension, 
+                status::text as status, 
+                content_extracted, summary, ai_error, created_at, updated_at
+            FROM api.bookmarks 
+            WHERE original_url = $1 AND user_id = $2
+            "#,
+        )
+        .bind(url)
+        .bind(user_id)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| match e {
+            sqlx::Error::RowNotFound => Error::NotFound,
+            _ => Error::Unexpected(e.into()),
+        })
+    }
 }
