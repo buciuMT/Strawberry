@@ -8,7 +8,6 @@ import {
   CurrentPageCard,
   type BookmarkData,
 } from "./components/CurrentPageCard";
-import { Footer } from "./components/Footer";
 import { NotAuthenticated } from "./components/NotAuthenticated";
 import "./style.css";
 
@@ -45,7 +44,10 @@ function App() {
     queryKey: ["bookmarkStatus", currentUrl],
     enabled: !!currentUrl && isAuth,
     queryFn: async () => {
-      const url = currentUrl!;
+      if (!currentUrl) {
+        return false;
+      }
+      const url = currentUrl;
       console.log("Checking bookmark status for:", url);
 
       // 1. PERFORM API CALL
@@ -53,7 +55,7 @@ function App() {
       // const res = await fetch(...)
       // const { is_bookmarked } = await res.json()
       // const backendSaysIsSaved = is_bookmarked;
-      
+
       // -- SIMULATION START --
       await new Promise((resolve) => setTimeout(resolve, 400));
       // For now, we simulate the backend response by checking our local storage.
@@ -66,17 +68,17 @@ function App() {
       if (backendSaysIsSaved) {
         // Backend says "Saved" -> Ensure local storage matches
         if (currentStorage[url]?.status !== "saved") {
-             await bookmarkStatuses.setValue({
-                ...currentStorage,
-                [url]: { status: "saved", timestamp: Date.now() }
-             });
+          await bookmarkStatuses.setValue({
+            ...currentStorage,
+            [url]: { status: "saved", timestamp: Date.now() },
+          });
         }
       } else {
         // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
         // (e.g., user deleted it on another device). Remove it locally.
         if (currentStorage[url]?.status === "saved") {
-             const { [url]: _, ...rest } = currentStorage;
-             await bookmarkStatuses.setValue(rest);
+          const { [url]: _, ...rest } = currentStorage;
+          await bookmarkStatuses.setValue(rest);
         }
       }
 
@@ -98,7 +100,7 @@ function App() {
 
   return (
     <div className="flex h-auto min-h-62.5 w-75 flex-col bg-background bg-dot-pattern text-foreground">
-      <Header />
+      <Header session={session} />
 
       <main className="flex flex-1 flex-col justify-center p-3">
         {isAuth && currentUrl ? (
@@ -112,8 +114,6 @@ function App() {
           <NotAuthenticated />
         )}
       </main>
-
-      <Footer />
     </div>
   );
 }

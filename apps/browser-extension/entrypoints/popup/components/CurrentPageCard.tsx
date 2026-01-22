@@ -39,13 +39,12 @@ export interface BookmarkData {
 
 export function CurrentPageCard({
   isBookmarked: initialIsBookmarked,
-  onBookmark,
   tags,
   url,
 }: CurrentPageCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [localIsSaving, setLocalIsSaving] = useState(false);
-  
+
   const { status } = useBookmarkStatus(url);
 
   // Reset local loading state when the global status updates to something meaningful.
@@ -73,14 +72,16 @@ export function CurrentPageCard({
 
       if (tab?.id) {
         console.log("Popup: Sending EXTRACT_CONTENT to tab:", tab.id);
-        
+
         // We catch errors here to reset local loading state if the message fails immediately
-        await browser.tabs.sendMessage(tab.id, {
-          type: "EXTRACT_CONTENT",
-        }).catch(err => {
-             console.error("Popup: Failed to send message:", err);
-             setLocalIsSaving(false);
-        });
+        await browser.tabs
+          .sendMessage(tab.id, {
+            type: "EXTRACT_CONTENT",
+          })
+          .catch((err) => {
+            console.error("Popup: Failed to send message:", err);
+            setLocalIsSaving(false);
+          });
       } else {
         setLocalIsSaving(false);
       }
@@ -92,7 +93,7 @@ export function CurrentPageCard({
 
   return (
     <Card.Root
-      className={`relative overflow-hidden border-border/60 p-0 shadow-sm transition-all duration-500 ${isSaved ? "bg-linear-to-br from-card to-primary/5 ring-1 ring-primary/20" : "hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"} animate-scale-in group`}
+      className={`relative overflow-hidden border-border/60 p-0 shadow-sm transition-all duration-500 ${isSaved ? "bg-linear-to-br from-card to-primary/5 ring-1 ring-primary/20" : "hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"} group animate-scale-in`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -116,7 +117,7 @@ export function CurrentPageCard({
             {isSaved ? (
               <CheckCircle2 className="h-5 w-5 animate-check-pop text-green-500 drop-shadow-md" />
             ) : isError ? (
-               <AlertCircle className="h-5 w-5 text-destructive drop-shadow-md" />
+              <AlertCircle className="h-5 w-5 text-destructive drop-shadow-md" />
             ) : (
               <div
                 className={`h-2 w-2 rounded-full border border-border transition-all duration-300 ${isHovered ? "scale-125 border-primary/50 bg-primary/50" : "bg-transparent"}`}
