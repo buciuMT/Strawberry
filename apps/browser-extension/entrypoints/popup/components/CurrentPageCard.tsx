@@ -8,7 +8,7 @@ import {
   ArrowRight,
   AlertCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useBookmarkStatus } from "../../../utils/use-bookmark-status";
 import { browser } from "wxt/browser";
 
@@ -48,6 +48,15 @@ export function CurrentPageCard({
   
   const { status } = useBookmarkStatus(url);
 
+  // Reset local loading state when the global status updates to something meaningful.
+  // This prevents the "Saving..." state from getting stuck if the background script
+  // updates the status to "saved" or "error" while localIsSaving is still true.
+  useEffect(() => {
+    if (status === "saving" || status === "saved" || status === "error") {
+      setLocalIsSaving(false);
+    }
+  }, [status]);
+
   // Combine local trigger state with persistent storage state
   // We use local state to show "Saving..." immediately on click before storage updates
   const isSaving = localIsSaving || status === "saving";
@@ -68,11 +77,12 @@ export function CurrentPageCard({
         // We catch errors here to reset local loading state if the message fails immediately
         await browser.tabs.sendMessage(tab.id, {
           type: "EXTRACT_CONTENT",
+        }).catch(err => {
+             console.error("Popup: Failed to send message:", err);
+             setLocalIsSaving(false);
         });
-        
-        // Note: We don't setLocalIsSaving(false) here on success because we want to wait 
-        // for the storage status to become 'saving' or 'saved'.
-        // The hook will update and take over the UI state.
+      } else {
+        setLocalIsSaving(false);
       }
     } catch (error) {
       console.error("Popup: Failed to save:", error);

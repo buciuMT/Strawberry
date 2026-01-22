@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { browser } from "wxt/browser";
+import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../../utils/auth-client";
-import { sessionToken } from "../../utils/storage";
+import { sessionToken, bookmarkStatuses } from "../../utils/storage";
 import { Header } from "./components/Header";
 import {
   CurrentPageCard,
@@ -15,10 +16,7 @@ function App() {
   const { data: session, isPending, refetch } = useSession();
   const isAuth = !!session;
 
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [isChecking, setIsChecking] = useState(false);
-  const [currentUrl, setCurrentUrl] = useState<string | null>(null);
-  const [tags, setTags] = useState<string[]>(["AI", "Productivity", "Tools"]);
+  const [tags] = useState<string[]>(["AI", "Productivity", "Tools"]);
 
   useEffect(() => {
     // Refresh session if the token changes (e.g. background script syncs logout)
@@ -28,43 +26,66 @@ function App() {
     return () => unwatch();
   }, [refetch]);
 
-  useEffect(() => {
-    const checkBookmarkStatus = async () => {
-      if (!isAuth) {
-        return;
-      }
+  // Query for current tab
+  const { data: currentTab } = useQuery({
+    queryKey: ["currentTab"],
+    queryFn: async () => {
+      const [tab] = await browser.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      return tab;
+    },
+  });
 
-      setIsChecking(true);
-      try {
-        const [tab] = await browser.tabs.query({
-          active: true,
-          currentWindow: true,
-        });
-        if (tab?.url) {
-          setCurrentUrl(tab.url);
-          // TODO: Replace with actual API call once SDK is regenerated
-          // const { data } = await client.bookmark.check({ url: tab.url });
-          // setIsBookmarked(data.is_bookmarked);
+  const currentUrl = currentTab?.url || null;
 
-          console.log("Checking if url is bookmarked:", tab.url);
-          // Simulate network delay
-          await new Promise((resolve) => setTimeout(resolve, 600));
-          setIsBookmarked(false);
+  // Query for bookmark status (Source of Truth check)
+  const { data: isBookmarked, isLoading: isChecking } = useQuery({
+    queryKey: ["bookmarkStatus", currentUrl],
+    enabled: !!currentUrl && isAuth,
+    queryFn: async () => {
+      const url = currentUrl!;
+      console.log("Checking bookmark status for:", url);
+
+      // 1. PERFORM API CALL
+      // In a real scenario, this would be:
+      // const res = await fetch(...)
+      // const { is_bookmarked } = await res.json()
+      // const backendSaysIsSaved = is_bookmarked;
+      
+      // -- SIMULATION START --
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      // For now, we simulate the backend response by checking our local storage.
+      const currentStorage = await bookmarkStatuses.getValue();
+      const backendSaysIsSaved = currentStorage[url]?.status === "saved";
+      // -- SIMULATION END --
+
+      // 2. SYNC LOCAL STORAGE (The critical part)
+      // We update our local cache to match the backend's "Source of Truth"
+      if (backendSaysIsSaved) {
+        // Backend says "Saved" -> Ensure local storage matches
+        if (currentStorage[url]?.status !== "saved") {
+             await bookmarkStatuses.setValue({
+                ...currentStorage,
+                [url]: { status: "saved", timestamp: Date.now() }
+             });
         }
-      } catch (error) {
-        console.error("Failed to check bookmark status:", error);
-      } finally {
-        setIsChecking(false);
+      } else {
+        // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
+        // (e.g., user deleted it on another device). Remove it locally.
+        if (currentStorage[url]?.status === "saved") {
+             const { [url]: _, ...rest } = currentStorage;
+             await bookmarkStatuses.setValue(rest);
+        }
       }
-    };
 
-    checkBookmarkStatus();
-  }, [isAuth]);
+      return backendSaysIsSaved;
+    },
+  });
 
   const handleBookmark = (data: BookmarkData) => {
     console.log("Saving bookmark with data:", data);
-    // Optimistic update handled by CurrentPageCard now via storage
-    // setIsBookmarked(true);
   };
 
   if (isPending || (isAuth && isChecking)) {
@@ -82,7 +103,7 @@ function App() {
       <main className="flex flex-1 flex-col justify-center p-3">
         {isAuth && currentUrl ? (
           <CurrentPageCard
-            isBookmarked={isBookmarked}
+            isBookmarked={!!isBookmarked}
             onBookmark={handleBookmark}
             tags={tags}
             url={currentUrl}
