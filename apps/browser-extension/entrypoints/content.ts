@@ -71,16 +71,6 @@ export default defineContentScript({
           }
         }
 
-        case "CAPTURE_FULL_PAGE": {
-          console.log("Forwarding CAPTURE_FULL_PAGE to background...");
-          try {
-            return await browser.runtime.sendMessage({ type: "EXECUTE_SNAPSHOT" });
-          } catch (error) {
-            console.error("Error forwarding message:", error);
-            return { error: (error as Error).message };
-          }
-        }
-
         default:
           return false;
       }

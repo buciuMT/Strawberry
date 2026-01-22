@@ -17,6 +17,7 @@ function App() {
 
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [currentUrl, setCurrentUrl] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>(["AI", "Productivity", "Tools"]);
 
   useEffect(() => {
@@ -40,6 +41,7 @@ function App() {
           currentWindow: true,
         });
         if (tab?.url) {
+          setCurrentUrl(tab.url);
           // TODO: Replace with actual API call once SDK is regenerated
           // const { data } = await client.bookmark.check({ url: tab.url });
           // setIsBookmarked(data.is_bookmarked);
@@ -61,8 +63,8 @@ function App() {
 
   const handleBookmark = (data: BookmarkData) => {
     console.log("Saving bookmark with data:", data);
-    setIsBookmarked(true);
-    // Logic to save bookmark would go here
+    // Optimistic update handled by CurrentPageCard now via storage
+    // setIsBookmarked(true);
   };
 
   if (isPending || (isAuth && isChecking)) {
@@ -78,11 +80,12 @@ function App() {
       <Header />
 
       <main className="flex flex-1 flex-col justify-center p-3">
-        {isAuth ? (
+        {isAuth && currentUrl ? (
           <CurrentPageCard
             isBookmarked={isBookmarked}
             onBookmark={handleBookmark}
             tags={tags}
+            url={currentUrl}
           />
         ) : (
           <NotAuthenticated />

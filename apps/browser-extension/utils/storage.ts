@@ -14,3 +14,15 @@ export const lastExtractedArticle = storage.defineItem<string | null>(
     fallback: null,
   },
 );
+
+export interface BookmarkStatus {
+  status: "saving" | "saved" | "error";
+  timestamp: number;
+}
+
+export const bookmarkStatuses = storage.defineItem<Record<string, BookmarkStatus>>(
+  "local:bookmarkStatuses",
+  {
+    fallback: {},
+  },
+);
