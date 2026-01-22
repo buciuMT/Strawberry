@@ -15,6 +15,7 @@ export default defineConfig({
       "desktopCapture",
       "scripting",
       "pageCapture",
+      "unlimitedStorage",
     ],
     host_permissions: [
       "*://localhost/*",
