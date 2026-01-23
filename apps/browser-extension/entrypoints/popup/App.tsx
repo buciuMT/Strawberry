@@ -44,46 +44,51 @@ function App() {
   // Query for bookmark status (Source of Truth check)
   const { data: isBookmarked, isLoading: isChecking } = useQuery({
     queryKey: ["bookmarkStatus", currentUrl],
-    enabled: !!currentUrl && isAuth,
+    enabled: !!currentUrl && isAuth && !!client,
     queryFn: async () => {
-      if (!currentUrl) {
+      if (!currentUrl || !client) {
         return false;
       }
       const url = currentUrl;
       console.log("Checking bookmark status for:", url);
 
-      // 1. PERFORM API CALL
-      const { data, error } = await client.v1.bookmark.check({
-        checkBookmarkRequest: {
-          bookmark_url: url,
-        },
-      });
+      try {
+        // 1. PERFORM API CALL
+        const { data, error } = await client.v1.bookmark.check({
+          checkBookmarkRequest: {
+            bookmark_url: url,
+          },
+        });
 
-      const backendSaysIsSaved = !!data && !error;
+        const backendSaysIsSaved = !!data && !error;
 
-      // 2. SYNC LOCAL STORAGE (The critical part)
-      const currentStorage = await bookmarkStatuses.getValue();
+        // 2. SYNC LOCAL STORAGE (The critical part)
+        const currentStorage = await bookmarkStatuses.getValue();
 
-      // We update our local cache to match the backend's "Source of Truth"
-      if (backendSaysIsSaved) {
-        // Backend says "Saved" -> Ensure local storage matches
-        if (currentStorage[url]?.status !== "saved") {
-          await bookmarkStatuses.setValue({
-            ...currentStorage,
-            [url]: { status: "saved", timestamp: Date.now() },
-          });
+        // We update our local cache to match the backend's "Source of Truth"
+        if (backendSaysIsSaved) {
+          // Backend says "Saved" -> Ensure local storage matches
+          if (currentStorage[url]?.status !== "saved") {
+            await bookmarkStatuses.setValue({
+              ...currentStorage,
+              [url]: { status: "saved", timestamp: Date.now() },
+            });
+          }
+        } else {
+          // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
+          // (e.g., user deleted it on another device). Remove it locally.
+          if (currentStorage[url]?.status === "saved") {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { [url]: _, ...rest } = currentStorage;
+            await bookmarkStatuses.setValue(rest);
+          }
         }
-      } else {
-        // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
-        // (e.g., user deleted it on another device). Remove it locally.
-        if (currentStorage[url]?.status === "saved") {
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { [url]: _, ...rest } = currentStorage;
-          await bookmarkStatuses.setValue(rest);
-        }
+
+        return backendSaysIsSaved;
+      } catch (err) {
+        console.error("Failed to check bookmark status:", err);
+        return false;
       }
-
-      return backendSaysIsSaved;
     },
   });
 
