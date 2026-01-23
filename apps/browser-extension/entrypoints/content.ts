@@ -6,6 +6,7 @@ export interface PageData {
   filename?: string;
   mimeType?: string;
   comment?: string;
+  // biome-ignore lint/suspicious/noExplicitAny: stats can have various shapes
   stats?: any;
 }
 
@@ -23,7 +24,6 @@ async function extractPageContent(): Promise<PageData> {
   };
 
   const pageData = (await getPageData(options, {}, document, window)) as PageData;
-  console.log("Extracted page data:", pageData);
 
   if (pageData.content) {
     await lastExtractedArticle.setValue(pageData.content);
@@ -32,6 +32,7 @@ async function extractPageContent(): Promise<PageData> {
   return pageData;
 }
 
+// biome-ignore lint/style/noDefaultExport: Content scripts use default export
 export default defineContentScript({
   matches: ["<all_urls>"],
   main() {
