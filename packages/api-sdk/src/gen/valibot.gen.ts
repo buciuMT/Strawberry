@@ -10,6 +10,31 @@ export const vBarResponse = v.object({
     foo: v.string()
 });
 
+export const vBookmark = v.object({
+    ai_error: v.optional(v.union([v.string(), v.null()])),
+    content_extracted: v.optional(v.union([v.string(), v.null()])),
+    created_at: v.pipe(v.string(), v.isoTimestamp()),
+    extension: v.string(),
+    id: v.pipe(v.string(), v.uuid()),
+    original_url: v.string(),
+    s3_key: v.string(),
+    status: v.string(),
+    summary: v.optional(v.union([v.string(), v.null()])),
+    updated_at: v.pipe(v.string(), v.isoTimestamp()),
+    user_id: v.string()
+});
+
+export const vCheckBookmarkRequest = v.object({
+    bookmark_url: v.string()
+});
+
+export const vCheckBookmarkResponse = v.object({
+    bookmark_url: v.string(),
+    created_at: v.pipe(v.string(), v.isoTimestamp()),
+    status: v.string(),
+    updated_at: v.pipe(v.string(), v.isoTimestamp())
+});
+
 export const vExtension = v.picklist([
     'html',
     'txt',
@@ -22,9 +47,27 @@ export const vCreateBookmarkRequest = v.object({
     extension: vExtension
 });
 
+export const vNotifyUploadRequest = v.object({
+    s3_key: v.string()
+});
+
 export const vPresignedUrlResponse = v.object({
     key: v.string(),
     upload_url: v.string()
+});
+
+export const vTag = v.object({
+    tag_name: v.string(),
+    tag_type: v.string()
+});
+
+export const vPreviewBookmark = v.object({
+    created_at: v.pipe(v.string(), v.isoTimestamp()),
+    id: v.pipe(v.string(), v.uuid()),
+    status: v.string(),
+    summary: v.optional(v.union([v.string(), v.null()])),
+    tags: v.array(vTag),
+    url: v.string()
 });
 
 export const vUploadRequest = v.object({
@@ -38,6 +81,23 @@ export const vUploadResponse = v.object({
     message: v.string()
 });
 
+export const vV1BookmarkCheckData = v.object({
+    body: vCheckBookmarkRequest,
+    path: v.optional(v.never()),
+    query: v.optional(v.never())
+});
+
+/**
+ * Bookmark found
+ */
+export const vV1BookmarkCheckResponse = vCheckBookmarkResponse;
+
+export const vV1BookmarkNotifyData = v.object({
+    body: vNotifyUploadRequest,
+    path: v.optional(v.never()),
+    query: v.optional(v.never())
+});
+
 export const vV1BookmarkCreatePresignedData = v.object({
     body: vCreateBookmarkRequest,
     path: v.optional(v.never()),
@@ -45,6 +105,40 @@ export const vV1BookmarkCreatePresignedData = v.object({
 });
 
 export const vV1BookmarkCreatePresignedResponse = vPresignedUrlResponse;
+
+export const vGetBookmarkViewData = v.object({
+    body: v.optional(v.never()),
+    path: v.object({
+        id: v.pipe(v.string(), v.uuid())
+    }),
+    query: v.optional(v.never())
+});
+
+export const vGetBookmarkViewResponse = vBookmark;
+
+export const vV1BookmarkListData = v.object({
+    body: v.optional(v.never()),
+    path: v.optional(v.never()),
+    query: v.optional(v.object({
+        page: v.optional(v.union([v.pipe(v.union([
+                v.number(),
+                v.string(),
+                v.bigint()
+            ]), v.transform(x => BigInt(x)), v.minValue(BigInt('-9223372036854775808'), 'Invalid value: Expected int64 to be >= -9223372036854775808'), v.maxValue(BigInt('9223372036854775807'), 'Invalid value: Expected int64 to be <= 9223372036854775807')), v.null()])),
+        page_size: v.optional(v.union([v.pipe(v.union([
+                v.number(),
+                v.string(),
+                v.bigint()
+            ]), v.transform(x => BigInt(x)), v.minValue(BigInt('-9223372036854775808'), 'Invalid value: Expected int64 to be >= -9223372036854775808'), v.maxValue(BigInt('9223372036854775807'), 'Invalid value: Expected int64 to be <= 9223372036854775807')), v.null()])),
+        tags: v.optional(v.union([v.string(), v.null()])),
+        sort: v.optional(v.union([v.string(), v.null()]))
+    }))
+});
+
+/**
+ * List of bookmarks for the current user
+ */
+export const vV1BookmarkListResponse = v.array(vPreviewBookmark);
 
 export const vV1FooAuthnBarData = v.object({
     body: v.optional(v.never()),
