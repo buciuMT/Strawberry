@@ -1,16 +1,18 @@
-import { Button, Card, Badge } from "@strawberry/ui";
+import { Button, Card, AlertDialog } from "@strawberry/ui";
 import {
   Bookmark,
-  Sparkles,
   CheckCircle2,
-  Tag,
   Loader2,
   ArrowRight,
   AlertCircle,
+  Trash2,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useBookmarkStatus } from "../../../utils/use-bookmark-status";
+import { useApi } from "../../../utils/api-context";
+import { bookmarkStatuses } from "../../../utils/storage";
 import { browser } from "wxt/browser";
+import { TagList } from "./TagList";
 
 interface CurrentPageCardProps {
   isBookmarked: boolean; // Keep for initial state if needed, or rely entirely on hook
@@ -46,6 +48,38 @@ export function CurrentPageCard({
   const [localIsSaving, setLocalIsSaving] = useState(false);
 
   const { status } = useBookmarkStatus(url);
+  const client = useApi();
+
+  const handleTagsChange = async (newTags: string[]) => {
+    console.log("Updating tags for:", url, newTags);
+    if (!client) return;
+
+    try {
+      // Placeholder for actual API call
+      // await client.v1.bookmark.updateTags({ url, tags: newTags });
+      console.log("Tags updated successfully locally (placeholder)");
+    } catch (err) {
+      console.error("Failed to update tags:", err);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      if (client) {
+        // Placeholder for actual API call
+        // await client.v1.bookmark.delete({ url });
+        console.log("API: Delete bookmark", url);
+      }
+
+      // Update local storage to simulate deletion and update UI immediately
+      const currentStorage = await bookmarkStatuses.getValue();
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { [url]: _, ...rest } = currentStorage;
+      await bookmarkStatuses.setValue(rest);
+    } catch (e) {
+      console.error("Delete failed", e);
+    }
+  };
 
   // Reset local loading state when the global status updates to something meaningful.
   // This prevents the "Saving..." state from getting stuck if the background script
@@ -131,27 +165,53 @@ export function CurrentPageCard({
           {isSaved ? (
             <div className="animate-slide-up space-y-3">
               {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {tags.map((tag, idx) => (
-                  <Badge
-                    key={tag}
-                    variant="info"
-                    className="h-5 cursor-pointer border border-transparent bg-secondary/30 px-2 text-[9px] transition-all duration-200 hover:border-primary/20 hover:bg-primary/15 hover:text-primary"
-                    style={{
-                      animationDelay: `${idx * 70}ms`,
-                      animationFillMode: "both",
-                    }}
-                  >
-                    <Tag className="mr-1 h-2 w-2 opacity-60" />
-                    {tag}
-                  </Badge>
-                ))}
-                <Badge
-                  variant="outline"
-                  className="h-5 cursor-pointer border-border border-dashed px-2 text-[9px] text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted/50 hover:text-foreground"
-                >
-                  + Add
-                </Badge>
+              <TagList initialTags={tags} onChange={handleTagsChange} />
+
+              <div className="flex justify-end border-t border-border/40 pt-2">
+                <AlertDialog.Root>
+                  <AlertDialog.Trigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-[10px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="mr-1.5 h-3 w-3" />
+                      Remove
+                    </Button>
+                  </AlertDialog.Trigger>
+                  <AlertDialog.Popup className="w-64">
+                    <AlertDialog.Header>
+                      <AlertDialog.Title className="text-sm">
+                        Remove Bookmark?
+                      </AlertDialog.Title>
+                      <AlertDialog.Description className="text-xs">
+                        This will remove this page from your Strawberry
+                        bookmarks.
+                      </AlertDialog.Description>
+                    </AlertDialog.Header>
+                    <AlertDialog.Footer variant="bare" className="pt-2">
+                      <AlertDialog.Close asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs"
+                        >
+                          Cancel
+                        </Button>
+                      </AlertDialog.Close>
+                      <AlertDialog.Close asChild>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="h-7 text-xs"
+                          onClick={handleDelete}
+                        >
+                          Delete
+                        </Button>
+                      </AlertDialog.Close>
+                    </AlertDialog.Footer>
+                  </AlertDialog.Popup>
+                </AlertDialog.Root>
               </div>
             </div>
           ) : (
