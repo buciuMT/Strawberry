@@ -26,6 +26,9 @@ api:
 
 ai-service:
 	cd apps/ai_service && cargo run --bin strawberry_ai
+ 
+ext:
+	cd apps/browser-extension && pnpm dev
 
 # Helpers
 check:

@@ -16,6 +16,7 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as appSettingsRouteImport } from './routes/(app)/settings'
 import { Route as appMiscIndexRouteImport } from './routes/(app)/misc/index'
+import { Route as ApiAuthTokenRouteImport } from './routes/api/auth.token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as appMiscFormsRouteImport } from './routes/(app)/misc/forms'
 import { Route as appMiscApiTestRouteImport } from './routes/(app)/misc/api-test'
@@ -53,6 +54,11 @@ const appMiscIndexRoute = appMiscIndexRouteImport.update({
   path: '/misc/',
   getParentRoute: () => appLayoutRoute,
 } as any)
+const ApiAuthTokenRoute = ApiAuthTokenRouteImport.update({
+  id: '/api/auth/token',
+  path: '/api/auth/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/misc/api-test': typeof appMiscApiTestRoute
   '/misc/forms': typeof appMiscFormsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/misc': typeof appMiscIndexRoute
 }
 export interface FileRoutesByTo {
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/misc/api-test': typeof appMiscApiTestRoute
   '/misc/forms': typeof appMiscFormsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/misc': typeof appMiscIndexRoute
 }
 export interface FileRoutesById {
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/(app)/misc/api-test': typeof appMiscApiTestRoute
   '/(app)/misc/forms': typeof appMiscFormsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/(app)/misc/': typeof appMiscIndexRoute
 }
 export interface FileRouteTypes {
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/misc/api-test'
     | '/misc/forms'
     | '/api/auth/$'
+    | '/api/auth/token'
     | '/misc'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/misc/api-test'
     | '/misc/forms'
     | '/api/auth/$'
+    | '/api/auth/token'
     | '/misc'
   id:
     | '__root__'
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/(app)/misc/api-test'
     | '/(app)/misc/forms'
     | '/api/auth/$'
+    | '/api/auth/token'
     | '/(app)/misc/'
   fileRoutesById: FileRoutesById
 }
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   appLayoutRoute: typeof appLayoutRouteWithChildren
   authLayoutRoute: typeof authLayoutRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiAuthTokenRoute: typeof ApiAuthTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/misc'
       preLoaderRoute: typeof appMiscIndexRouteImport
       parentRoute: typeof appLayoutRoute
+    }
+    '/api/auth/token': {
+      id: '/api/auth/token'
+      path: '/api/auth/token'
+      fullPath: '/api/auth/token'
+      preLoaderRoute: typeof ApiAuthTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -256,6 +276,7 @@ const rootRouteChildren: RootRouteChildren = {
   appLayoutRoute: appLayoutRouteWithChildren,
   authLayoutRoute: authLayoutRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiAuthTokenRoute: ApiAuthTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
