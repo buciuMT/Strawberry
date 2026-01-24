@@ -12,6 +12,31 @@ export type BarResponse = {
     foo: string;
 };
 
+export type Bookmark = {
+    ai_error?: string | null;
+    content_extracted?: string | null;
+    created_at: string;
+    extension: string;
+    id: string;
+    original_url: string;
+    s3_key: string;
+    status: string;
+    summary?: string | null;
+    updated_at: string;
+    user_id: string;
+};
+
+export type CheckBookmarkRequest = {
+    bookmark_url: string;
+};
+
+export type CheckBookmarkResponse = {
+    bookmark_url: string;
+    created_at: string;
+    status: string;
+    updated_at: string;
+};
+
 export type CreateBookmarkRequest = {
     bookmark_url: string;
     extension: Extension;
@@ -19,9 +44,27 @@ export type CreateBookmarkRequest = {
 
 export type Extension = 'html' | 'txt' | 'pdf' | 'webp';
 
+export type NotifyUploadRequest = {
+    s3_key: string;
+};
+
 export type PresignedUrlResponse = {
     key: string;
     upload_url: string;
+};
+
+export type PreviewBookmark = {
+    created_at: string;
+    id: string;
+    status: string;
+    summary?: string | null;
+    tags: Array<Tag>;
+    url: string;
+};
+
+export type Tag = {
+    tag_name: string;
+    tag_type: string;
 };
 
 export type UploadRequest = {
@@ -33,6 +76,54 @@ export type UploadResponse = {
     bucket: string;
     key: string;
     message: string;
+};
+
+export type V1BookmarkCheckData = {
+    body: CheckBookmarkRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/bookmark/check';
+};
+
+export type V1BookmarkCheckErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Website is not bookmarked by this user
+     */
+    404: unknown;
+};
+
+export type V1BookmarkCheckResponses = {
+    /**
+     * Bookmark found
+     */
+    200: CheckBookmarkResponse;
+};
+
+export type V1BookmarkCheckResponse = V1BookmarkCheckResponses[keyof V1BookmarkCheckResponses];
+
+export type V1BookmarkNotifyData = {
+    body: NotifyUploadRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/bookmark/notify';
+};
+
+export type V1BookmarkNotifyErrors = {
+    /**
+     * Bookmark not found or not in pending state
+     */
+    404: unknown;
+};
+
+export type V1BookmarkNotifyResponses = {
+    /**
+     * Bookmark marked as completed
+     */
+    200: unknown;
 };
 
 export type V1BookmarkCreatePresignedData = {
@@ -54,6 +145,59 @@ export type V1BookmarkCreatePresignedResponses = {
 };
 
 export type V1BookmarkCreatePresignedResponse = V1BookmarkCreatePresignedResponses[keyof V1BookmarkCreatePresignedResponses];
+
+export type GetBookmarkViewData = {
+    body?: never;
+    path: {
+        /**
+         * The UUID of the bookmark
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/v1/bookmark/{id}';
+};
+
+export type GetBookmarkViewErrors = {
+    /**
+     * Bookmark not found
+     */
+    404: unknown;
+};
+
+export type GetBookmarkViewResponses = {
+    200: Bookmark;
+};
+
+export type GetBookmarkViewResponse = GetBookmarkViewResponses[keyof GetBookmarkViewResponses];
+
+export type V1BookmarkListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number | null;
+        page_size?: number | null;
+        tags?: string | null;
+        sort?: string | null;
+    };
+    url: '/v1/bookmarks';
+};
+
+export type V1BookmarkListErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+};
+
+export type V1BookmarkListResponses = {
+    /**
+     * List of bookmarks for the current user
+     */
+    200: Array<PreviewBookmark>;
+};
+
+export type V1BookmarkListResponse = V1BookmarkListResponses[keyof V1BookmarkListResponses];
 
 export type V1FooAuthnBarData = {
     body?: never;

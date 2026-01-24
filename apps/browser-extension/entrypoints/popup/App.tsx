@@ -3,6 +3,7 @@ import { browser } from "wxt/browser";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../../utils/auth-client";
 import { sessionToken, bookmarkStatuses } from "../../utils/storage";
+import { useApi } from "../../utils/api-context";
 import { Header } from "./components/Header";
 import {
   CurrentPageCard,
@@ -13,6 +14,7 @@ import "./style.css";
 
 function App() {
   const { data: session, isPending, refetch } = useSession();
+  const client = useApi();
   const isAuth = !!session;
 
   const [tags] = useState<string[]>(["AI", "Productivity", "Tools"]);
@@ -42,47 +44,51 @@ function App() {
   // Query for bookmark status (Source of Truth check)
   const { data: isBookmarked, isLoading: isChecking } = useQuery({
     queryKey: ["bookmarkStatus", currentUrl],
-    enabled: !!currentUrl && isAuth,
+    enabled: !!currentUrl && isAuth && !!client,
     queryFn: async () => {
-      if (!currentUrl) {
+      if (!currentUrl || !client) {
         return false;
       }
       const url = currentUrl;
       console.log("Checking bookmark status for:", url);
 
-      // 1. PERFORM API CALL
-      // In a real scenario, this would be:
-      // const res = await fetch(...)
-      // const { is_bookmarked } = await res.json()
-      // const backendSaysIsSaved = is_bookmarked;
+      try {
+        // 1. PERFORM API CALL
+        const { data, error } = await client.v1.bookmark.check({
+          checkBookmarkRequest: {
+            bookmark_url: url,
+          },
+        });
 
-      // -- SIMULATION START --
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      // For now, we simulate the backend response by checking our local storage.
-      const currentStorage = await bookmarkStatuses.getValue();
-      const backendSaysIsSaved = currentStorage[url]?.status === "saved";
-      // -- SIMULATION END --
+        const backendSaysIsSaved = !!data && !error;
 
-      // 2. SYNC LOCAL STORAGE (The critical part)
-      // We update our local cache to match the backend's "Source of Truth"
-      if (backendSaysIsSaved) {
-        // Backend says "Saved" -> Ensure local storage matches
-        if (currentStorage[url]?.status !== "saved") {
-          await bookmarkStatuses.setValue({
-            ...currentStorage,
-            [url]: { status: "saved", timestamp: Date.now() },
-          });
+        // 2. SYNC LOCAL STORAGE (The critical part)
+        const currentStorage = await bookmarkStatuses.getValue();
+
+        // We update our local cache to match the backend's "Source of Truth"
+        if (backendSaysIsSaved) {
+          // Backend says "Saved" -> Ensure local storage matches
+          if (currentStorage[url]?.status !== "saved") {
+            await bookmarkStatuses.setValue({
+              ...currentStorage,
+              [url]: { status: "saved", timestamp: Date.now() },
+            });
+          }
+        } else {
+          // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
+          // (e.g., user deleted it on another device). Remove it locally.
+          if (currentStorage[url]?.status === "saved") {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { [url]: _, ...rest } = currentStorage;
+            await bookmarkStatuses.setValue(rest);
+          }
         }
-      } else {
-        // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
-        // (e.g., user deleted it on another device). Remove it locally.
-        if (currentStorage[url]?.status === "saved") {
-          const { [url]: _, ...rest } = currentStorage;
-          await bookmarkStatuses.setValue(rest);
-        }
+
+        return backendSaysIsSaved;
+      } catch (err) {
+        console.error("Failed to check bookmark status:", err);
+        return false;
       }
-
-      return backendSaysIsSaved;
     },
   });
 

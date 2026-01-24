@@ -1,11 +1,7 @@
 import { browser } from "wxt/browser";
 import { isAuthenticated, sessionToken, bookmarkStatuses } from "../utils/storage";
-import { createStrawberryClient } from "@strawberry/api-sdk";
+import { createApiClient, AUTH_DOMAINS, COOKIE_NAME } from "../utils/api-client";
 import type { PageData } from "./content";
-
-const COOKIE_NAME = "better-auth.session_token";
-// TODO: Replace with actual production domain when deployed
-const AUTH_DOMAINS = ["http://localhost:5173", "https://strawberry.app"];
 
 // biome-ignore lint/style/noDefaultExport: Background scripts use default export
 export default defineBackground(() => {
@@ -87,9 +83,7 @@ async function uploadCapturedContent(payload: {
       });
 
     if (presignedError || !presignedData) {
-      throw new Error(
-        `Failed to get presigned URL: ${presignedError?.toString()}`,
-      );
+      throw new Error(`Failed to get presigned URL: ${presignedError?.toString()}`);
     }
 
     console.log("Uploading content to:", presignedData.upload_url);
@@ -101,6 +95,19 @@ async function uploadCapturedContent(payload: {
     if (!uploadResponse.ok) {
       throw new Error(`Failed to upload to S3: ${uploadResponse.statusText}`);
     }
+
+    console.log("Notifying backend of upload...");
+    const { error: notifyError } = await client.v1.bookmark.notify({
+      notifyUploadRequest: {
+        s3_key: presignedData.key,
+      },
+    });
+
+    if (notifyError) {
+      throw new Error(`Failed to notify backend: ${notifyError.toString()}`);
+    }
+
+    console.log("Upload and notification successful");
 
     // Update status to saved
     const statusesAfterUpload = await bookmarkStatuses.getValue();
@@ -117,51 +124,6 @@ async function uploadCapturedContent(payload: {
     });
     throw error;
   }
-}
-
-async function createApiClient() {
-  const token = await sessionToken.getValue();
-  if (!token) {
-    throw new Error("No session token found");
-  }
-
-  const session = await authClient.getSession();
-
-  if (!session?.data) {
-    throw new Error("User is not authenticated");
-  }
-
-  const jwtToken = await getJwtToken(token);
-  console.log(jwtToken);
-
-  if (!jwtToken) {
-    throw new Error("Failed to retrieve JWT token");
-  }
-
-  return createStrawberryClient({
-    baseUrl: "http://localhost:8080",
-    auth: jwtToken,
-  });
-}
-
-async function getJwtToken(sessionToken: string): Promise<string | null> {
-  try {
-    for (const domain of AUTH_DOMAINS) {
-      const response = await fetch(`${domain}/api/auth/token`, {
-        method: "GET",
-        headers: {
-          Cookie: `${COOKIE_NAME}=${sessionToken}`,
-        },
-      });
-      if (response.ok) {
-        const data = await response.json();
-        return data.token;
-      }
-    }
-  } catch (err) {
-    console.error("Failed to fetch JWT token:", err);
-  }
-  return null;
 }
 
 async function syncAuthState() {
