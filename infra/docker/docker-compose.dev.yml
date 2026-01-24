@@ -110,14 +110,32 @@ services:
     networks:
       - strawberry
 
+  nats-api-ai:
+    image: nats
+    ports:
+      - "4222:4222"
+    command: "-config /nats.conf"
+    volumes:
+      - "./nats.conf:/nats.conf"
+    secrets: 
+      - nats_api_ai_password
+    env_file:
+        - .env
+    networks:
+        - strawberry
+
 secrets:
   db_root_pass:
     file: ./secrets/dev/db_root_pass
   s3_root_pass:
     file: ./secrets/dev/s3_root_pass
+  nats_api_ai_password:
+    file: ./secrets/dev/nats_api_ai_password
 
 networks:
   strawberry:
+    driver: bridge
+  nats:
     driver: bridge
 
 volumes:
@@ -128,4 +146,8 @@ volumes:
   clickstack_data:
     driver: local
   clickstack_logs:
+    driver: local 
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
     driver: local

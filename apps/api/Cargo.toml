@@ -19,36 +19,51 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 axum.workspace = true
-dotenvy = "0.15.7"
+dotenvy.workspace = true
 envy = "0.4.2"
 opentelemetry.workspace = true
-opentelemetry_sdk = { version = "0.31.0", features = ["trace", "logs", "experimental_metrics_custom_reader"] }
-opentelemetry-semantic-conventions = { version = "0.31.0", features = ["semconv_experimental"] }
-opentelemetry-otlp = {version = "0.31.0", features = ["grpc-tonic", "metrics", "logs"] }
+opentelemetry_sdk = { version = "0.31.0", features = [
+  "trace",
+  "logs",
+  "experimental_metrics_custom_reader",
+] }
+opentelemetry-semantic-conventions = { version = "0.31.0", features = [
+  "semconv_experimental",
+] }
+opentelemetry-otlp = { version = "0.31.0", features = [
+  "grpc-tonic",
+  "metrics",
+  "logs",
+] }
 serde.workspace = true
-sqlx = { version = "0.8", features = [ "runtime-tokio", "tls-native-tls", "postgres", "macros", "uuid", "chrono" ] }
+sqlx.workspace = true
 strawberry_auth.workspace = true
 strawberry_foundation.workspace = true
 strawberry_routes_macro.workspace = true
 strawberry_tracing.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
-tower-http = { version = "0.6.8", features = ["trace", "request-id", "timeout"] }
+tower-http = { version = "0.6.8", features = [
+  "trace",
+  "request-id",
+  "timeout",
+] }
 tracing.workspace = true
 tracing-opentelemetry.workspace = true
 tracing-subscriber = { version = "0.3.22", features = ["env-filter", "json"] }
 utoipa.workspace = true
 utoipa-axum = "0.2.0"
-utoipa-scalar = { version= "0.3.0", features = ["axum"] }
+utoipa-scalar = { version = "0.3.0", features = ["axum"] }
 opentelemetry-stdout = "0.31.0"
 opentelemetry-appender-tracing = "0.31.1"
-jsonwebtoken = {version = "10.2.0", features = ["rust_crypto"]}
-reqwest = {version = "0.13.1", features = ["json"]}
+jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
+reqwest = { version = "0.13.1", features = ["json"] }
 serde_json.workspace = true
 tokio-util = { version = "0.7.18", features = ["rt"] }
 async-trait.workspace = true
 aws-config = { version = "1.8.12", features = ["behavior-version-latest"] }
 aws-sdk-s3 = "1.120.0"
+async-nats.workspace = true
 uuid = { version = "1.19.0", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
-
+bytes.workspace = true

@@ -3,7 +3,10 @@ all: dev
 secrets:
 	./scripts/generate-dev-secrets.sh
 
-up: secrets
+enviroment: secrets
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/
+
+up: enviroment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
 
 down:
@@ -21,6 +24,9 @@ app:
 api:
 	cd apps/api && cargo run --bin strawberry_api
 
+ai-service:
+	cd apps/ai_service && cargo run --bin strawberry_ai
+ 
 ext:
 	cd apps/browser-extension && pnpm dev
 
