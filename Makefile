@@ -4,7 +4,7 @@ secrets:
 	./scripts/generate-dev-secrets.sh
 
 enviroment: secrets
-	./scripts/generate-env.sh ./infra/docker/ ./apps/api/
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/
 
 up: enviroment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
@@ -23,6 +23,9 @@ app:
 
 api:
 	cd apps/api && cargo run --bin strawberry_api
+
+ai-service:
+	cd apps/ai_service && cargo run --bin strawberry_ai
 
 # Helpers
 check:
