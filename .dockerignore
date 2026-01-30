@@ -1,0 +1,75 @@
+# --- RUST ---
+target/
+**/target/
+
+# --- NODE / JS ---
+node_modules/
+**/node_modules/
+*.tsbuildinfo
+# Fix: Ignore frontend build artifacts
+**/dist/
+**/build/
+**/.next/
+**/.output/
+.direnv
+out/
+
+# --- GIT & IDE ---
+.git/
+.gitignore
+.DS_Store
+.idea/
+.vscode/
+.turbo/
+
+# --- LOGS ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# --- SECRETS & ENV ---
+# Fix: Use **/ to ignore .env files in subdirectories (like infra/docker)
+**/.env
+**/.env.*
+!.env.example
+
+# --- DOCS ---
+*.md
+# Fix: Ignore heavy diagram files if you have them
+*.puml
+*.svg
+
+# ====================================
+# PERFORMANCE FIXES (CRITICAL)
+# ====================================
+
+# 1. Ignore the MinIO data folder
+**/s3_data
+
+# 2. Ignore local database data (if you have mapped volumes locally)
+**/pg_volume
+**/clickstack_data
+**/clickstack_db
+infra/data
+
+# 3. Ignore Terraform or other infra state if present
+**/.terraform
+**/*.tfstate
+
+
+Dockerfile*
+docker-compose*.yml
+compose*.yml
+.dockerignore
+
+Makefile
+
+README.md
+README*
+CHANGELOG*
+CONTRIBUTING*
+LICENSE*
+docs/
+*.md
