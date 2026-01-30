@@ -1,6 +1,7 @@
 import { browser } from "wxt/browser";
 import { isAuthenticated, sessionToken, bookmarkStatuses } from "../utils/storage";
 import { createApiClient, AUTH_DOMAINS, COOKIE_NAME } from "../utils/api-client";
+import { normalizeUrl } from "../utils/url";
 import type { PageData } from "./content";
 
 // biome-ignore lint/style/noDefaultExport: Background scripts use default export
@@ -62,7 +63,8 @@ async function uploadCapturedContent(payload: {
   url: string;
   title?: string;
 }) {
-  const { pageData, url, title } = payload;
+  const { pageData, url: rawUrl, title } = payload;
+  const url = normalizeUrl(rawUrl);
 
   try {
     const currentStatuses = await bookmarkStatuses.getValue();

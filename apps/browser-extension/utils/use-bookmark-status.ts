@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { bookmarkStatuses, type BookmarkStatus } from "./storage";
+import { normalizeUrl } from "./url";
 
 // Derive the status type from the storage definition to ensure consistency.
 // "idle" is a local state when no data exists in storage.
@@ -15,9 +16,11 @@ export function useBookmarkStatus(url: string | null) {
       return;
     }
 
+    const normalizedUrl = normalizeUrl(url);
+
     // specific status for this URL
     const updateState = (statuses: Record<string, BookmarkStatus> | null) => {
-      const entry = statuses?.[url];
+      const entry = statuses?.[normalizedUrl];
       if (entry) {
         setStatus(entry.status);
         setTimestamp(entry.timestamp);
