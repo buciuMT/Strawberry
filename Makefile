@@ -3,7 +3,7 @@ all: dev
 secrets:
 	./scripts/generate-dev-secrets.sh
 
-enviroment: secrets
+environment: secrets
 	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ ./apps/app/
 
 up: environment
