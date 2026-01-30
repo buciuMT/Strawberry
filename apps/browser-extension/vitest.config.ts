@@ -6,5 +6,6 @@ export default defineConfig({
   plugins: [WxtVitest()],
   test: {
     environment: "jsdom",
+    mockReset: true,
   },
 });
