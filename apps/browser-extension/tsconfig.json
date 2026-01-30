@@ -2,6 +2,14 @@
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "jsx": "react-jsx"
-  }
+    "jsx": "react-jsx",
+    "typeRoots": ["./node_modules/@types", "./src/types"]
+  },
+  "include": [
+    "entrypoints/**/*",
+    "utils/**/*",
+    "src/**/*", 
+    ".wxt/types/**/*",
+    "wxt.config.ts"
+  ]
 }

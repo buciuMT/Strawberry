@@ -1,6 +1,7 @@
 import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
 import { icons } from "@strawberry/theme/icons";
+import path from "node:path";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -26,5 +27,13 @@ export default defineConfig({
   },
   vite: () => ({
     plugins: [tailwindcss(), icons()],
+    resolve: {
+      alias: {
+        "single-file-core": path.resolve(
+          __dirname,
+          "node_modules/single-file-core/single-file.js"
+        ),
+      },
+    },
   }),
 });

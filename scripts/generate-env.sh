@@ -6,6 +6,8 @@ SECRETS_DIR="./infra/docker/secrets/dev"
 declare -A DEFAULTS=(
   ["HTTP_PORT"]="8080"
   ["ENVIRONMENT"]="development"
+  ["BETTER_AUTH_URL"]="http://localhost:5173"
+  ["BETTER_AUTH_SECRET"]="dev_secret_placeholder"
 )
 
 get_secret() {
