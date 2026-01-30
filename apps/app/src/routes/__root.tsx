@@ -10,7 +10,8 @@ import {
 import type React from "react";
 
 import { Devtools } from "~/components/devtools";
-import { ThemeProvider } from "~/modules/themes";
+import { getHTMLTheme, ThemeProvider, useHTMLTheme } from "~/modules/themes";
+import { detectorScript } from "~/modules/themes/store";
 
 import styles from "~/styles.css?url";
 
@@ -23,24 +24,25 @@ export const Route = createRootRouteWithContext<{ query: QueryClient }>()({
       { lang: "en" },
     ],
     links: [{ rel: "stylesheet", href: styles }],
+    scripts: [{ children: detectorScript }],
   }),
-  component: RootComponent,
+
+  loader: () => ({
+    year: new Date().getFullYear(),
+  }),
+  shellComponent: ({ children }) => (
+    <ThemeProvider>
+      <RootDocument>{children}</RootDocument>
+    </ThemeProvider>
+  ),
 });
 
-function RootComponent() {
-  return (
-    <ThemeProvider>
-      <RootDocument>
-        <Outlet />
-      </RootDocument>
-    </ThemeProvider>
-  );
-}
-
 function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
+  const data = Route.useLoaderData();
+  const theme = useHTMLTheme();
+
   return (
-    // biome-ignore lint/a11y/useHtmlLang: lang is defined in head meta
-    <html suppressHydrationWarning>
+    <html lang="en" {...theme} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -51,7 +53,7 @@ function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
 
             <footer className="mx-auto">
               <Text render={<small />} size="xs">
-                © {new Date().getFullYear()} Strawberry app. All rights reserved.
+                © {data.year} Strawberry app. All rights reserved.
               </Text>
             </footer>
           </Toast.AnchoredProvider>

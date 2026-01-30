@@ -1,7 +1,6 @@
 packages:
-  - packages/*
+  - "packages/**/*"
   - apps/*
-  - infra
 
 catalog:
   valibot: 1.1.0
