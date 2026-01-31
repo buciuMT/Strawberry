@@ -46,3 +46,6 @@ jobs:
 
       - name: angle-ruler Typecheck
         run: pnpm exec turbo run typecheck --filter=@strawberry/form-kit
+
+      - name: Run Unit Tests
+        run: pnpm --filter=@strawberry/browser-extension exec vitest run
