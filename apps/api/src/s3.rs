@@ -18,6 +18,9 @@ pub enum Error {
     GetSdk(#[from] aws_sdk_s3::error::SdkError<aws_sdk_s3::operation::get_object::GetObjectError>),
 
     #[error(transparent)]
+    DeleteSdk(#[from] aws_sdk_s3::error::SdkError<aws_sdk_s3::operation::delete_object::DeleteObjectError>),
+
+    #[error(transparent)]
     ByteStream(#[from] aws_sdk_s3::primitives::ByteStreamError),
 
     #[error("Unexpected S3 error: {0}")]
@@ -154,6 +157,20 @@ impl S3 {
 
         let data = output.body.collect().await?.into_bytes();
         Ok(data.to_vec())
+    }
+
+    #[tracing::instrument(skip(self))]
+    pub async fn delete_file(&self, bucket_type: BucketType, key: &str) -> Result<(), Error> {
+        let (bucket_name, _) = self.get_bucket_meta(bucket_type);
+
+        self.client
+            .delete_object()
+            .bucket(bucket_name)
+            .key(key)
+            .send()
+            .await?;
+
+        Ok(())
     }
 
     #[tracing::instrument(skip(self))]

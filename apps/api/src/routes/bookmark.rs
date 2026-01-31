@@ -326,6 +326,14 @@ async fn delete_bookmark<C: Context>(
     ctx: ReqContext<C>,
     BookmarkOwner(bookmark): BookmarkOwner,
 ) -> Result<impl IntoResponse> {
+    ctx.s3()
+        .delete_file(BucketType::Private, &bookmark.s3_key)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, key = %bookmark.s3_key, "Failed to delete file from S3");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
     ctx.db()
         .bookmarks
         .delete(bookmark.id)
