@@ -119,6 +119,7 @@ function App() {
             onBookmark={handleBookmark}
             tags={tags}
             url={currentUrl}
+            title={currentTab?.title}
           />
         ) : (
           <NotAuthenticated />
