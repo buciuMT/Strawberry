@@ -33,5 +33,11 @@ jobs:
       - name: Rebuild binaries
         run: pnpm rebuild esbuild
 
+      - name: Build Theme (Turbo)
+        run: pnpm exec turbo run build --filter=@strawberry/theme
+
+      - name: Prepare Extension
+        run: pnpm --filter=browser-extension exec wxt prepare
+
       - name: "Run Vitest"
         run: pnpm --filter=@strawberry/browser-extension exec vitest run
