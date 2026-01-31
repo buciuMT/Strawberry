@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { browser } from "wxt/browser";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../../utils/auth-client";
@@ -112,6 +112,7 @@ function App() {
     );
   }
 
+  // biome-ignore lint/suspicious/noExplicitAny: we need to map tags
   const tags = (bookmarkData?.tags || []).map((t: any) => t.tag_name);
 
   return (

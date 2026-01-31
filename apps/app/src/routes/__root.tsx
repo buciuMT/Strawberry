@@ -4,13 +4,12 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   HeadContent,
-  Outlet,
   Scripts,
 } from "@tanstack/react-router";
 import type React from "react";
 
 import { Devtools } from "~/components/devtools";
-import { getHTMLTheme, ThemeProvider, useHTMLTheme } from "~/modules/themes";
+import { ThemeProvider, useHTMLTheme } from "~/modules/themes";
 import { detectorScript } from "~/modules/themes/store";
 
 import styles from "~/styles.css?url";
