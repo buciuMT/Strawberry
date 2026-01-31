@@ -52,7 +52,9 @@ export function CurrentPageCard({
 
   const handleTagsChange = async (newTags: string[]) => {
     console.log("Updating tags for:", url, newTags);
-    if (!client) return;
+    if (!client) {
+      return;
+    }
 
     try {
       // Placeholder for actual API call
@@ -221,6 +223,7 @@ export function CurrentPageCard({
                 disabled={isSaving}
                 className={`relative h-9 w-full gap-2 overflow-hidden font-semibold text-xs shadow-sm transition-all duration-300 ${isSaving ? "bg-primary/90" : "hover:shadow-md hover:ring-2 hover:ring-primary/20"}
                 `}
+                data-testid="save-bookmark-button"
               >
                 {!isSaving && (
                   <div className="absolute inset-0 animate-shimmer" />

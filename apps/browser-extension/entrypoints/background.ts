@@ -3,7 +3,6 @@ import { isAuthenticated, sessionToken } from "../utils/storage";
 import { AUTH_DOMAINS, COOKIE_NAME } from "../utils/api-client";
 import { uploadCapturedContent } from "../services/capture";
 
-// biome-ignore lint/style/noDefaultExport: Background scripts use default export
 export default defineBackground(() => {
   // Sync auth state on startup
   syncAuthState();
@@ -39,6 +38,21 @@ export default defineBackground(() => {
 
   // Handle Messages
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (typeof message === "object" && message !== null) {
+      // Mesajele single-file au de obicei proprietatea 'method' sau 'action'
+      // ex: { method: "singlefile.frameTree.initResponse", ... }
+      if (
+        (message.method &&
+          typeof message.method === "string" &&
+          message.method.startsWith("singlefile.")) ||
+        (message.action &&
+          typeof message.action === "string" &&
+          message.action.startsWith("singlefile."))
+      ) {
+        return false; // Return false explicit pentru a nu bloca portul
+      }
+    }
+
     console.log("Background received message:", message, "from sender:", sender);
 
     if (message.type === "UPLOAD_CONTENT") {
