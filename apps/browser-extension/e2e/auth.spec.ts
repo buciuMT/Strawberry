@@ -10,7 +10,7 @@ test("Popup-ul ar trebui să ceară autentificare la prima deschidere", async ({
 
   // 2. Verificăm elementele vizuale
   // Mesajul de bun venit
-  await expect(page.getByText(/save to strawberry/i)).toBeVisible();
+  await expect(page.getByText(/log in to website/i)).toBeVisible();
 
   // Butonul de Login (presupunând că userul nu e logat by default)
   const loginBtn = page.getByRole("button", { name: /log in/i });

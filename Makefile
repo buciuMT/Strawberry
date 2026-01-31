@@ -50,5 +50,8 @@ migrate-add:
 migrate:
 	set -a && . ./apps/api/.env && set +a && export DATABASE_URL=$$DB_CONNECTION_URL && sqlx migrate run --source infra/pg/migrations
 
+seed-app:
+	cd apps/app && pnpm db:seed
+
 %:
 	@:
