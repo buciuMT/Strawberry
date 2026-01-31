@@ -3,7 +3,10 @@ all: dev
 secrets:
 	./scripts/generate-dev-secrets.sh
 
-up: secrets
+enviroment: secrets
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ 
+
+up: environment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
 
 down:
@@ -21,6 +24,9 @@ app:
 api:
 	cd apps/api && cargo run --bin strawberry_api
 
+ai-service:
+	cd apps/ai_service && cargo run --bin strawberry_ai
+
 ext:
 	cd apps/browser-extension && pnpm dev
 
@@ -34,9 +40,18 @@ fmt:
 	pnpm turbo fmt
 
 MIGRATION_NAME := $(word 2, $(MAKECMDGOALS))
-migrate:
-	@if [ -z "$(MIGRATION_NAME)" ]; then echo "Usage: make migrate <name>"; exit 1; fi
+
+# Create a new migration file
+migrate-add:
+	@if [ -z "$(MIGRATION_NAME)" ]; then echo "Usage: make migrate-add <name>"; exit 1; fi
 	sqlx migrate add -t -r $(MIGRATION_NAME) --source infra/pg/migrations
+
+# Run pending migrations
+migrate:
+	set -a && . ./apps/api/.env && set +a && export DATABASE_URL=$$DB_CONNECTION_URL && sqlx migrate run --source infra/pg/migrations
+
+seed-app:
+	cd apps/app && pnpm db:seed
 
 %:
 	@:

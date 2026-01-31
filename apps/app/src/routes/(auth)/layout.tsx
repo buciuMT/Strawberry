@@ -4,20 +4,14 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { assertUnauthenticated } from "~/modules/auth/guards";
 import { ThemeToggle } from "~/modules/themes/toggle";
 
-import layout from "./layout.css?url";
-
 export const Route = createFileRoute("/(auth)")({
   beforeLoad: () => assertUnauthenticated(),
-
-  head: () => ({
-    links: [{ rel: "stylesheet", href: layout }],
-  }),
   component: RouteComponent,
 });
 
 function RouteComponent() {
   return (
-    <main className="root">
+    <main className="grid size-full grid-cols-[[gutter-start]calc(var(--spacing)*var(--gutter))_[content-start]minmax(0,1fr)_[gutter-end]calc(var(--spacing)*var(--gutter))] grid-rows-[auto_1fr] pt-[--spacing(var(--gutter))] [--gutter:4] *:col-start-2 xl:mx-auto lg:[--gutter:6]">
       <header className="flex items-center justify-between">
         <Heading font="mono" size="lg" weight="plus" variant="contrast" render={<span />}>
           Strawberry
@@ -26,7 +20,7 @@ function RouteComponent() {
         <ThemeToggle />
       </header>
 
-      <div className="content">
+      <div className="flex items-center justify-center overflow-auto">
         <Outlet />
       </div>
     </main>

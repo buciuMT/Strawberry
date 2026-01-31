@@ -174,4 +174,136 @@ impl BookmarkHub {
             })
             .collect())
     }
+
+    pub async fn get_by_url_and_owner(
+        &self,
+        url: &String,
+        user_id: &str,
+    ) -> Result<Bookmark, Error> {
+        sqlx::query_as::<sqlx::Postgres, Bookmark>(
+            r#"
+            SELECT 
+                id, user_id, original_url, s3_key, extension, 
+                status::text as status, 
+                content_extracted, summary, ai_error, created_at, updated_at
+            FROM api.bookmarks 
+            WHERE original_url = $1 AND user_id = $2
+            "#,
+        )
+        .bind(url)
+        .bind(user_id)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| match e {
+            sqlx::Error::RowNotFound => Error::NotFound,
+            _ => Error::Unexpected(e.into()),
+        })
+    }
+
+    pub async fn delete(&self, id: Uuid) -> Result<(), Error> {
+        sqlx::query(
+            r#"
+            DELETE FROM api.bookmarks WHERE id = $1
+            "#,
+        )
+        .bind(id)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
+
+    pub async fn add_tag(
+        &self,
+        bookmark_id: Uuid,
+        user_id: &str,
+        tag_name: &str,
+    ) -> Result<(), Error> {
+        let tag_id: Uuid = sqlx::query_scalar(
+            r#"
+            WITH inserted_tag AS (
+                INSERT INTO api.tags (user_id, name)
+                VALUES ($1, $2)
+                ON CONFLICT (user_id, name) DO NOTHING
+                RETURNING id
+            )
+            SELECT id FROM inserted_tag
+            UNION
+            SELECT id FROM api.tags WHERE user_id = $1 AND name = $2
+            "#,
+        )
+        .bind(user_id)
+        .bind(tag_name)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        sqlx::query(
+            r#"
+            INSERT INTO api.bookmark_tags (bookmark_id, tag_id, origin)
+            VALUES ($1, $2, 'manual')
+            ON CONFLICT (bookmark_id, tag_id) DO NOTHING
+            "#,
+        )
+        .bind(bookmark_id)
+        .bind(tag_id)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
+
+    pub async fn remove_tag(
+        &self,
+        bookmark_id: Uuid,
+        user_id: &str,
+        tag_name: &str,
+    ) -> Result<(), Error> {
+        let mut tx = self.pool.begin().await.map_err(Error::Unexpected)?;
+
+        let tag_id_row: Option<(Uuid,)> = sqlx::query_as(
+            r#"
+            SELECT id FROM api.tags WHERE user_id = $1 AND name = $2
+            "#,
+        )
+        .bind(user_id)
+        .bind(tag_name)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        if let Some((tag_id,)) = tag_id_row {
+            sqlx::query(
+                r#"
+                DELETE FROM api.bookmark_tags
+                WHERE bookmark_id = $1 AND tag_id = $2
+                "#,
+            )
+            .bind(bookmark_id)
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(Error::Unexpected)?;
+
+            sqlx::query(
+                r#"
+                DELETE FROM api.tags
+                WHERE id = $1
+                AND NOT EXISTS (
+                    SELECT 1 FROM api.bookmark_tags WHERE tag_id = $1
+                )
+                "#,
+            )
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(Error::Unexpected)?;
+        }
+
+        tx.commit().await.map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
 }

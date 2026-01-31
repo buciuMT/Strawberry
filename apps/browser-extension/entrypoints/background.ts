@@ -1,13 +1,8 @@
 import { browser } from "wxt/browser";
-import { isAuthenticated, sessionToken, bookmarkStatuses } from "../utils/storage";
-import { createStrawberryClient } from "@strawberry/api-sdk";
-import type { PageData } from "./content";
+import { isAuthenticated, sessionToken } from "../utils/storage";
+import { AUTH_DOMAINS, COOKIE_NAME } from "../utils/api-client";
+import { uploadCapturedContent } from "../services/capture";
 
-const COOKIE_NAME = "better-auth.session_token";
-// TODO: Replace with actual production domain when deployed
-const AUTH_DOMAINS = ["http://localhost:5173", "https://strawberry.app"];
-
-// biome-ignore lint/style/noDefaultExport: Background scripts use default export
 export default defineBackground(() => {
   // Sync auth state on startup
   syncAuthState();
@@ -43,6 +38,21 @@ export default defineBackground(() => {
 
   // Handle Messages
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (typeof message === "object" && message !== null) {
+      // Mesajele single-file au de obicei proprietatea 'method' sau 'action'
+      // ex: { method: "singlefile.frameTree.initResponse", ... }
+      if (
+        (message.method &&
+          typeof message.method === "string" &&
+          message.method.startsWith("singlefile.")) ||
+        (message.action &&
+          typeof message.action === "string" &&
+          message.action.startsWith("singlefile."))
+      ) {
+        return false; // Return false explicit pentru a nu bloca portul
+      }
+    }
+
     console.log("Background received message:", message, "from sender:", sender);
 
     if (message.type === "UPLOAD_CONTENT") {
@@ -60,109 +70,6 @@ export default defineBackground(() => {
     }
   });
 });
-
-async function uploadCapturedContent(payload: {
-  pageData: PageData;
-  url: string;
-  title?: string;
-}) {
-  const { pageData, url, title } = payload;
-
-  try {
-    const currentStatuses = await bookmarkStatuses.getValue();
-    await bookmarkStatuses.setValue({
-      ...currentStatuses,
-      [url]: { status: "saving", timestamp: Date.now() },
-    });
-
-    const client = await createApiClient();
-
-    console.log(`Requesting presigned URL for: ${title || url}...`);
-    const { data: presignedData, error: presignedError } =
-      await client.v1.bookmark.createPresigned({
-        createBookmarkRequest: {
-          bookmark_url: url,
-          extension: "html",
-        },
-      });
-
-    if (presignedError || !presignedData) {
-      throw new Error(
-        `Failed to get presigned URL: ${presignedError?.toString()}`,
-      );
-    }
-
-    console.log("Uploading content to:", presignedData.upload_url);
-    const uploadResponse = await fetch(presignedData.upload_url, {
-      method: "PUT",
-      body: pageData.content,
-    });
-
-    if (!uploadResponse.ok) {
-      throw new Error(`Failed to upload to S3: ${uploadResponse.statusText}`);
-    }
-
-    // Update status to saved
-    const statusesAfterUpload = await bookmarkStatuses.getValue();
-    await bookmarkStatuses.setValue({
-      ...statusesAfterUpload,
-      [url]: { status: "saved", timestamp: Date.now() },
-    });
-  } catch (error) {
-    // Update status to error
-    const statusesAfterError = await bookmarkStatuses.getValue();
-    await bookmarkStatuses.setValue({
-      ...statusesAfterError,
-      [url]: { status: "error", timestamp: Date.now() },
-    });
-    throw error;
-  }
-}
-
-async function createApiClient() {
-  const token = await sessionToken.getValue();
-  if (!token) {
-    throw new Error("No session token found");
-  }
-
-  const session = await authClient.getSession();
-
-  if (!session?.data) {
-    throw new Error("User is not authenticated");
-  }
-
-  const jwtToken = await getJwtToken(token);
-  console.log(jwtToken);
-
-  if (!jwtToken) {
-    throw new Error("Failed to retrieve JWT token");
-  }
-
-  return createStrawberryClient({
-    baseUrl: "http://localhost:8080",
-    auth: jwtToken,
-  });
-}
-
-async function getJwtToken(sessionToken: string): Promise<string | null> {
-  try {
-    for (const domain of AUTH_DOMAINS) {
-      const response = await fetch(`${domain}/api/auth/token`, {
-        method: "GET",
-        headers: {
-          Cookie: `${COOKIE_NAME}=${sessionToken}`,
-        },
-      });
-      if (response.ok) {
-        const data = await response.json();
-        return data.token;
-      }
-    }
-  } catch (err) {
-    console.error("Failed to fetch JWT token:", err);
-  }
-  return null;
-}
 
 async function syncAuthState() {
   try {

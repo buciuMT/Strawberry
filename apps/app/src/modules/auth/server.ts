@@ -19,6 +19,12 @@ export const auth = betterAuth({
     },
   },
 
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
+
   plugins: [
     jwt({ jwt: { audience: "http://localhost:8080", issuer: "http://localhost:5173" } }),
     passkey(),

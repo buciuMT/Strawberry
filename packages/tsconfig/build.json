@@ -5,7 +5,10 @@
     "tsBuildInfoFile": "${configDir}/tsconfig.build.tsbuildinfo",
     "outDir": "${configDir}/dist",
     "rootDir": "${configDir}/src",
-    "noEmit": false
+    "declaration": true,
+    "noEmit": false,
+    "incremental": false,
+    "composite": false
   },
   "include": [
     "${configDir}/src/**/*.ts",

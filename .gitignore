@@ -11,3 +11,8 @@ target/
 .volumes
 infra/docker/secrets/dev/
 s3_data/
+**.secret
+**.env.bak
+.output
+out/
+.auth

@@ -6,6 +6,7 @@ export interface PageData {
   filename?: string;
   mimeType?: string;
   comment?: string;
+  // biome-ignore lint/suspicious/noExplicitAny: stats can have various shapes
   stats?: any;
 }
 
@@ -15,23 +16,32 @@ export interface PageData {
 async function extractPageContent(): Promise<PageData> {
   const options = {
     removeScripts: true,
-    removeImports: true,
-    removeVideoSrc: true,
-    compressHTML: true,
-    groupDuplicateImages: true,
-    insertSingleFileComment: false,
+    // removeImports: true,
+    // removeVideoSrc: true,
+    // compressHTML: true,
+    // groupDuplicateImages: true,
+    // insertSingleFileComment: false,
   };
+  console.log("Extracting page content with options:", options);
 
   const pageData = (await getPageData(options, {}, document, window)) as PageData;
-  console.log("Extracted page data:", pageData);
 
   if (pageData.content) {
     await lastExtractedArticle.setValue(pageData.content);
   }
 
+  console.log("Extracted page data:", {
+    title: pageData.title,
+    filename: pageData.filename,
+    mimeType: pageData.mimeType,
+    contentLength: pageData.content.length,
+    // stats: pageData.stats, // Uncomment if stats are needed
+  });
+
   return pageData;
 }
 
+// biome-ignore lint/style/noDefaultExport: Content scripts use default export
 export default defineContentScript({
   matches: ["<all_urls>"],
   main() {
@@ -44,6 +54,7 @@ export default defineContentScript({
         case "EXTRACT_CONTENT": {
           try {
             const pageData = await extractPageContent();
+            console.log("Page content extracted:", pageData);
             if (pageData.content) {
               console.log("Sending content to background for upload...");
               const response = await browser.runtime.sendMessage({

@@ -3,7 +3,7 @@ services:
     image: pgvector/pgvector:pg17
     container_name: strawberry-db
     restart: unless-stopped
-    ports: ["5432:5432"]
+    ports: [ "5432:5432" ]
     environment:
       POSTGRES_USER: stbry
       POSTGRES_DB: strawberry
@@ -14,26 +14,9 @@ services:
       - pg_volume:/var/lib/postgresql/data:rw
       - ../pg/postgres.conf:/etc/postgresql/postgresql.conf:ro
       - ../pg/init:/docker-entrypoint-initdb.d:ro
-    command:
-      [
-        "postgres",
-        "-c",
-        "config_file=/etc/postgresql/postgresql.conf",
-        "-c",
-        "log_statement=none",
-        "-c",
-        "log_min_duration_statement=1000",
-        "-c",
-        "log_connections=on",
-        "-c",
-        "log_disconnections=on",
-      ]
+    command: [ "postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_statement=none", "-c", "log_min_duration_statement=1000", "-c", "log_connections=on", "-c", "log_disconnections=on" ]
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U stbry -d strawberry -h localhost || exit 1",
-        ]
+      test: [ "CMD-SHELL", "pg_isready -U stbry -d strawberry -h localhost || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -83,7 +66,7 @@ services:
       - ./s3_data:/data
     command: server /data --console-address ":9001"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -102,7 +85,7 @@ services:
       - clickstack_data:/var/lib/clickhouse
       - clickstack_logs:/var/log/clickhouse-server
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://localhost:8123/ping"]
+      test: [ "CMD", "curl", "--fail", "http://localhost:8123/ping" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -110,14 +93,109 @@ services:
     networks:
       - strawberry
 
+  nats-api-ai:
+    image: nats
+    ports:
+      - "4222:4222"
+    command: "-config /nats.conf"
+    volumes:
+      - "./nats.conf:/nats.conf"
+    secrets:
+      - nats_api_ai_password
+    env_file:
+      - .env
+    networks:
+      - strawberry
+  # api:
+  #   build:
+  #     context: ../../
+  #     dockerfile: apps/api/Dockerfile
+  #   container_name: strawberry-api
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - S3_ENDPOINT=http://s3:9000
+  #     - NATS_ENDPOINT=nats://nats-api-ai:4222
+  #     - JWKS_URL=http://app:5173/api/auth/jwks
+  #     - JWT_ISSUER=http://host.docker.internal:5173
+  #     - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+  #   env_file:
+  #     - ../../apps/api/.env.prod
+  #   secrets:
+  #     - db_root_pass
+  #     - s3_root_pass
+  #     - nats_api_ai_password
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     s3:
+  #       condition: service_healthy
+  #     nats-api-ai:
+  #       condition: service_started
+  #   networks:
+  #     - strawberry
+
+  # app:
+  #   build:
+  #     context: ../../
+  #     dockerfile: apps/app/Dockerfile
+  #   container_name: strawberry-app
+  #   restart: unless-stopped
+  #   ports:
+  #     - "5173:5173"
+  #   env_file:
+  #     - ../../apps/app/.env.prod
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=5173
+  #     - HOST=0.0.0.0
+  #     - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - strawberry
+
+  # ai:
+  #   build:
+  #     context: ../../
+  #     dockerfile: apps/ai_service/Dockerfile
+  #   container_name: strawberry-ai-service
+  #   restart: unless-stopped
+  #   environment:
+  #     - S3_ENDPOINT=http://s3:9000
+  #     - NATS_ENDPOINT=nats://nats-api-ai:4222
+  #     - JWKS_URL=http://host.docker.internal:5173/api/auth/jwks
+  #     - JWT_ISSUER=http://host.docker.internal:5173
+  #     - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+  #   env_file:
+  #     - ../../apps/ai_service/.env.prod
+  #   secrets:
+  #     - db_root_pass
+  #     - s3_root_pass
+  #     - nats_api_ai_password
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     s3:
+  #       condition: service_healthy
+  #     nats-api-ai:
+  #       condition: service_started
+  #   networks:
+  #     - strawberry
+
 secrets:
   db_root_pass:
     file: ./secrets/dev/db_root_pass
   s3_root_pass:
     file: ./secrets/dev/s3_root_pass
+  nats_api_ai_password:
+    file: ./secrets/dev/nats_api_ai_password
 
 networks:
   strawberry:
+    driver: bridge
+  nats:
     driver: bridge
 
 volumes:
@@ -128,4 +206,8 @@ volumes:
   clickstack_data:
     driver: local
   clickstack_logs:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
     driver: local

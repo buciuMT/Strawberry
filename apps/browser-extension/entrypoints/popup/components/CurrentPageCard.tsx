@@ -1,22 +1,26 @@
-import { Button, Card, Badge } from "@strawberry/ui";
+import { Button, Card, AlertDialog } from "@strawberry/ui";
 import {
   Bookmark,
-  Sparkles,
   CheckCircle2,
-  Tag,
   Loader2,
   ArrowRight,
   AlertCircle,
+  Trash2,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useBookmarkStatus } from "../../../utils/use-bookmark-status";
+import { useApi } from "../../../utils/api-context";
+import { bookmarkStatuses } from "../../../utils/storage";
 import { browser } from "wxt/browser";
+import { TagList } from "./TagList";
 
 interface CurrentPageCardProps {
   isBookmarked: boolean; // Keep for initial state if needed, or rely entirely on hook
   onBookmark: (data: BookmarkData) => void;
   tags: string[];
   url: string;
+  title?: string;
 }
 
 export interface ExtractedArticle {
@@ -41,11 +45,78 @@ export function CurrentPageCard({
   isBookmarked: initialIsBookmarked,
   tags,
   url,
+  title,
 }: CurrentPageCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [localIsSaving, setLocalIsSaving] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
 
-  const { status } = useBookmarkStatus(url);
+  const { status, id } = useBookmarkStatus(url);
+  const client = useApi();
+  const queryClient = useQueryClient();
+
+  const handleAddTag = async (tag: string) => {
+    if (!id || !client) {
+      return;
+    }
+    try {
+      const { error } = await client.v1.bookmark.addTag({
+        id,
+        addTagRequest: { name: tag },
+      });
+      if (error) {
+        throw new Error("Failed to add tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
+    } catch (err) {
+      console.error("Failed to add tag:", err);
+      throw err;
+    }
+  };
+
+  const handleRemoveTag = async (tag: string) => {
+    if (!id || !client) {
+      return;
+    }
+    try {
+      const { error } = await client.v1.bookmark.removeTag({
+        id,
+        name: tag,
+      });
+      if (error) {
+        throw new Error("Failed to remove tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
+    } catch (err) {
+      console.error("Failed to remove tag:", err);
+      throw err;
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) {
+      console.error("No bookmark ID found for deletion");
+      return;
+    }
+    try {
+      if (client) {
+        await client.v1.bookmark.delete({ id });
+        console.log("API: Delete bookmark", id);
+      }
+
+      // Update local storage to simulate deletion and update UI immediately
+      const currentStorage = await bookmarkStatuses.getValue();
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { [url]: _, ...rest } = currentStorage;
+      await bookmarkStatuses.setValue(rest);
+      setIsDeleted(true);
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
+    } catch (e) {
+      console.error("Delete failed", e);
+    }
+  };
 
   // Reset local loading state when the global status updates to something meaningful.
   // This prevents the "Saving..." state from getting stuck if the background script
@@ -54,16 +125,27 @@ export function CurrentPageCard({
     if (status === "saving" || status === "saved" || status === "error") {
       setLocalIsSaving(false);
     }
+    // If status becomes idle (e.g. removed from storage) and we didn't just delete it,
+    // we might want to respect that. But for now, isDeleted handles the local action.
   }, [status]);
+
+  // Reset isDeleted if we navigate to a new URL
+  useEffect(() => {
+    setIsDeleted(false);
+  }, [url]);
 
   // Combine local trigger state with persistent storage state
   // We use local state to show "Saving..." immediately on click before storage updates
   const isSaving = localIsSaving || status === "saving";
-  const isSaved = initialIsBookmarked || status === "saved";
+  // We consider it saved if:
+  // 1. Backend said so initially (initialIsBookmarked) AND we haven't deleted it locally
+  // 2. OR storage says "saved" (which means we saved it recently or sync confirmed it)
+  const isSaved = !isDeleted && (initialIsBookmarked || status === "saved");
   const isError = status === "error";
 
   const handleSave = async () => {
     setLocalIsSaving(true);
+    setIsDeleted(false); // Reset deleted state if we try to save again
     try {
       const [tab] = await browser.tabs.query({
         active: true,
@@ -107,7 +189,7 @@ export function CurrentPageCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 space-y-1 overflow-hidden">
             <h3 className="truncate font-semibold text-[13px] text-foreground leading-tight tracking-tight">
-              Understanding Context in LLMs
+              {title || url}
             </h3>
             <p className="truncate font-mono text-[10px] text-muted-foreground/70">
               {url.replace(/^https?:\/\//, "")}
@@ -130,45 +212,55 @@ export function CurrentPageCard({
         <div className="relative min-h-10">
           {isSaved ? (
             <div className="animate-slide-up space-y-3">
-              {/* AI Summary Section */}
-              <div className="group/summary relative overflow-hidden rounded-lg border border-border/40 bg-linear-to-br from-muted/40 to-muted/10 p-2.5 backdrop-blur-md transition-colors hover:border-primary/20">
-                <div className="absolute top-0 right-0 p-1 opacity-0 transition-opacity group-hover/summary:opacity-100">
-                  <Sparkles className="h-3 w-3 text-primary/40" />
-                </div>
-
-                <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[10px] text-primary/90 uppercase tracking-wider">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  AI Insight
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Large Language Models maintain context through attention
-                  mechanisms. This article explores optimization strategies for
-                  token windows.
-                </p>
-              </div>
-
               {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {tags.map((tag, idx) => (
-                  <Badge
-                    key={tag}
-                    variant="info"
-                    className="h-5 cursor-pointer border border-transparent bg-secondary/30 px-2 text-[9px] transition-all duration-200 hover:border-primary/20 hover:bg-primary/15 hover:text-primary"
-                    style={{
-                      animationDelay: `${idx * 70}ms`,
-                      animationFillMode: "both",
-                    }}
+              <TagList
+                initialTags={tags}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+              />
+
+              <div className="flex justify-end border-t border-border/40 pt-2">
+                <AlertDialog.Root>
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    className="h-6 px-2 text-[13px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    render={<AlertDialog.Trigger />}
                   >
-                    <Tag className="mr-1 h-2 w-2 opacity-60" />
-                    {tag}
-                  </Badge>
-                ))}
-                <Badge
-                  variant="outline"
-                  className="h-5 cursor-pointer border-border border-dashed px-2 text-[9px] text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted/50 hover:text-foreground"
-                >
-                  + Add
-                </Badge>
+                    <Trash2 className="mr-1.5 h-4 w-4" />
+                    Remove
+                  </Button>
+                  <AlertDialog.Popup className="w-64">
+                    <AlertDialog.Header>
+                      <AlertDialog.Title className="text-sm">
+                        Remove Bookmark?
+                      </AlertDialog.Title>
+                      <AlertDialog.Description className="text-xs">
+                        This will remove this page from your Strawberry
+                        bookmarks.
+                      </AlertDialog.Description>
+                    </AlertDialog.Header>
+                    <AlertDialog.Footer variant="bare" className="pt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs"
+                        render={<AlertDialog.Close />}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={handleDelete}
+                        render={<AlertDialog.Close />}
+                      >
+                        Delete
+                      </Button>
+                    </AlertDialog.Footer>
+                  </AlertDialog.Popup>
+                </AlertDialog.Root>
               </div>
             </div>
           ) : (
@@ -178,6 +270,7 @@ export function CurrentPageCard({
                 disabled={isSaving}
                 className={`relative h-9 w-full gap-2 overflow-hidden font-semibold text-xs shadow-sm transition-all duration-300 ${isSaving ? "bg-primary/90" : "hover:shadow-md hover:ring-2 hover:ring-primary/20"}
                 `}
+                data-testid="save-bookmark-button"
               >
                 {!isSaving && (
                   <div className="absolute inset-0 animate-shimmer" />

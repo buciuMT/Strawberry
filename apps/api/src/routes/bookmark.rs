@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    extract::Query,
+    extract::{Path, Query},
     http::StatusCode,
     response::{IntoResponse, Result},
 };
@@ -17,6 +17,7 @@ use crate::{
     extractors::BookmarkOwner,
     models::bookmark::BookmarkView,
 };
+use chrono::{DateTime, Utc};
 
 pub const TAG: &str = "Bookmark";
 
@@ -26,6 +27,10 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(notify_upload::<C>))
         .routes(routes!(get_bookmark_view::<C>))
         .routes(routes!(list_bookmark_view::<C>))
+        .routes(routes!(check_if_website_is_bookmarked::<C>))
+        .routes(routes!(delete_bookmark::<C>))
+        .routes(routes!(add_tag::<C>))
+        .routes(routes!(remove_tag::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -223,9 +228,9 @@ async fn list_bookmark_view<C: Context>(
     let page = params.page.unwrap_or(1);
     let offset = (page - 1) * page_size;
 
-    let tags_vec: Option<Vec<String>> = params.tags.map(|s| {
-        s.split(',').map(|t| t.trim().to_string()).collect()
-    });
+    let tags_vec: Option<Vec<String>> = params
+        .tags
+        .map(|s| s.split(',').map(|t| t.trim().to_string()).collect());
 
     let bookmarks: Vec<Bookmark> = ctx
         .db()
@@ -255,4 +260,173 @@ async fn list_bookmark_view<C: Context>(
     }
 
     Ok(Json(response))
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema)]
+pub struct CheckBookmarkRequest {
+    bookmark_url: String,
+}
+
+#[derive(serde::Serialize, utoipa::ToSchema)]
+pub struct CheckBookmarkResponse {
+    id: Uuid,
+    bookmark_url: String,
+    status: String,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+    tags: Vec<Tag>,
+}
+
+#[utoipa::path(
+    post,
+    path = "/v1/bookmark/check",
+    operation_id = "v1.bookmark.check",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    request_body = CheckBookmarkRequest,
+    responses(
+        (status = 200, description = "Bookmark found", body = CheckBookmarkResponse),
+        (status = 404, description = "Website is not bookmarked by this user"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn check_if_website_is_bookmarked<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    Json(payload): Json<CheckBookmarkRequest>,
+) -> Result<impl IntoResponse> {
+    let bookmark: Bookmark = ctx
+        .db()
+        .bookmarks
+        .get_by_url_and_owner(&payload.bookmark_url, actor.id())
+        .await?;
+
+    let tags = ctx
+        .db()
+        .bookmarks
+        .get_tags_for_bookmark(bookmark.id)
+        .await
+        .unwrap_or_default();
+
+    Ok(Json(CheckBookmarkResponse {
+        id: bookmark.id,
+        bookmark_url: bookmark.original_url,
+        status: bookmark.status,
+        created_at: bookmark.created_at,
+        updated_at: bookmark.updated_at,
+        tags,
+    }))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/v1/bookmark/{id}",
+    operation_id = "v1.bookmark.delete",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    params(
+        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid") 
+    ),
+    responses(
+        (status = 200, description = "Bookmark deleted"),
+        (status = 404, description = "Bookmark not found"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn delete_bookmark<C: Context>(
+    ctx: ReqContext<C>,
+    BookmarkOwner(bookmark): BookmarkOwner,
+) -> Result<impl IntoResponse> {
+    ctx.s3()
+        .delete_file(BucketType::Private, &bookmark.s3_key)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, key = %bookmark.s3_key, "Failed to delete file from S3");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    ctx.db()
+        .bookmarks
+        .delete(bookmark.id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to delete bookmark");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    Ok(StatusCode::OK)
+}
+
+#[derive(serde::Deserialize, utoipa::ToSchema)]
+pub struct AddTagRequest {
+    pub name: String,
+}
+
+#[utoipa::path(
+    post,
+    path = "/v1/bookmark/{id}/tags",
+    operation_id = "v1.bookmark.add_tag",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    params(
+        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid") 
+    ),
+    request_body = AddTagRequest,
+    responses(
+        (status = 200, description = "Tag added to bookmark"),
+        (status = 404, description = "Bookmark not found"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn add_tag<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    BookmarkOwner(bookmark): BookmarkOwner,
+    Json(payload): Json<AddTagRequest>,
+) -> Result<impl IntoResponse> {
+    ctx.db()
+        .bookmarks
+        .add_tag(bookmark.id, actor.id(), &payload.name)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to add tag");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    Ok(StatusCode::OK)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/v1/bookmark/{id}/tags/{name}",
+    operation_id = "v1.bookmark.remove_tag",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    params(
+        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid"),
+        ("name" = String, Path, description = "The name of the tag")
+    ),
+    responses(
+        (status = 200, description = "Tag removed from bookmark"),
+        (status = 404, description = "Bookmark not found"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn remove_tag<C: Context>(
+    ctx: ReqContext<C>,
+    Authorized(actor): Authorized,
+    BookmarkOwner(bookmark): BookmarkOwner,
+    Path(path): Path<(Uuid, String)>,
+) -> Result<impl IntoResponse> {
+    let (_, name) = path;
+    ctx.db()
+        .bookmarks
+        .remove_tag(bookmark.id, actor.id(), &name)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to remove tag");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    Ok(StatusCode::OK)
 }
