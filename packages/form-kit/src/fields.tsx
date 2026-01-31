@@ -119,7 +119,6 @@ export function FieldRadioGroup<T>(
   return (
     <Radio.Group
       value={field.state.value}
-      // @ts-expect-error
       onValueChange={field.handleChange}
       {...props}
     />
