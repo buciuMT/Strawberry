@@ -5,7 +5,10 @@ use strawberry_foundation::{clock::SystemClock, rand::RandGenerator};
 use strawberry_tracing::{RootSpan, RootSpanError};
 
 use crate::{
-    config::{self, AppConfig, Config}, db::Db, nats::{self, Nats}, s3::S3
+    config::{self, AppConfig, Config},
+    db::Db,
+    nats::{self, Nats},
+    s3::S3,
 };
 
 pub trait Context:
@@ -22,7 +25,6 @@ pub trait Context:
     fn config(&self) -> &Self::Config;
     fn clock(&self) -> Self::Clock;
     fn rand(&self) -> Self::Rand;
-
 }
 
 #[derive(Clone)]
@@ -61,7 +63,7 @@ impl Context for AppContext {
         &self.s3
     }
 
-    fn queue(&self)-> &Nats{
+    fn queue(&self) -> &Nats {
         &self.queue
     }
 
@@ -88,7 +90,7 @@ impl AppContext {
         let s3 = S3::from_config(&config).await?;
         s3.init_buckets().await?;
 
-        let nats=Nats::from_config(&config).await?;
+        let nats = Nats::from_config(&config).await?;
 
         let auth = {
             let provider = strawberry_auth::HttpJwksProvider::new(&config)?;
@@ -102,7 +104,7 @@ impl AppContext {
             config: Arc::new(config),
             db: Arc::new(db),
             s3: Arc::new(s3),
-            queue:Arc::new(nats),
+            queue: Arc::new(nats),
             auth: Arc::new(auth),
         })
     }

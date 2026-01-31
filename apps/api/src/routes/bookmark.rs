@@ -1,26 +1,43 @@
+//! # Bookmark API Routes
+//!
+//! This module defines the HTTP endpoints for managing bookmarks.
+//! It handles the full lifecycle of a bookmark:
+//! 1.  **Creation**: Generating S3 pre-signed URLs for upload (`create_presigned_url`).
+//! 2.  **Confirmation**: Notifying the system when an upload is done (`notify_upload`).
+//! 3.  **Retrieval**: Fetching single (`get_bookmark_view`) or listed (`list_bookmark_view`) bookmarks.
+//! 4.  **Management**: Deleting, tagging, and checking for duplicates.
+//!
+//! All endpoints require the user to be authenticated via the `api_jwt_token` security scheme.
+
 use axum::{
-    Json,
     extract::{Path, Query},
     http::StatusCode,
     response::{IntoResponse, Result},
+    Json,
 };
-use std::{fmt, time::Duration};
+use std::time::Duration;
 use strawberry_auth::Authorized;
 use strawberry_routes_macro::routes;
 use utoipa_axum::router::OpenApiRouter;
 use uuid::Uuid;
 
-use crate::models::{Bookmark, ListBookmarksQuery, Tag, bookmark::PreviewBookmark};
-use crate::s3::BucketType;
 use crate::{
     context::{Context, ReqContext},
     extractors::BookmarkOwner,
-    models::bookmark::BookmarkView,
+    models::{
+        bookmark::{
+            AddTagRequest, AnalysisTask, BookmarkView, CheckBookmarkRequest, CheckBookmarkResponse,
+            CreateBookmarkRequest, NotifyUploadRequest, PresignedUrlResponse, PreviewBookmark,
+        },
+        Bookmark, ListBookmarksQuery, Tag,
+    },
+    s3::BucketType,
 };
-use chrono::{DateTime, Utc};
 
+/// The OpenAPI Tag used for grouping these endpoints in the Swagger UI.
 pub const TAG: &str = "Bookmark";
 
+/// Configures the OpenApi router for bookmark-related endpoints.
 pub fn router<C: Context>() -> OpenApiRouter<C> {
     OpenApiRouter::new()
         .routes(routes!(create_presigned_url::<C>))
@@ -33,39 +50,14 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(remove_tag::<C>))
 }
 
-#[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
-#[serde(rename_all = "lowercase")]
-pub enum Extension {
-    Html,
-    Txt,
-    Pdf,
-    Webp,
-}
-
-impl fmt::Display for Extension {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let s = match self {
-            Extension::Html => "html",
-            Extension::Txt => "txt",
-            Extension::Pdf => "pdf",
-            Extension::Webp => "webp",
-        };
-        write!(f, "{}", s)
-    }
-}
-
-#[derive(serde::Deserialize, utoipa::ToSchema)]
-pub struct CreateBookmarkRequest {
-    pub bookmark_url: String,
-    pub extension: Extension,
-}
-
-#[derive(serde::Serialize, utoipa::ToSchema)]
-pub struct PresignedUrlResponse {
-    pub upload_url: String,
-    pub key: String,
-}
-
+/// Generates a pre-signed S3 upload URL.
+///
+/// **Flow:**
+/// 1. Client requests a URL to upload a file (e.g., HTML, PDF).
+/// 2. Server generates a secure S3 URL valid for 10 minutes.
+/// 3. Server creates a "pending" bookmark record in the database.
+///
+/// Returns the upload URL and the S3 key. The client must PUT the file to this URL.
 #[utoipa::path(
   post, path = "/v1/bookmark/presigned",
   operation_id = "v1.bookmark.create_presigned",
@@ -114,18 +106,13 @@ async fn create_presigned_url<C: Context>(
     }))
 }
 
-#[derive(serde::Serialize)]
-struct AnalysisTask {
-    bookmark_id: uuid::Uuid,
-    user_id: String,
-    s3_key: String,
-}
-
-#[derive(serde::Deserialize, utoipa::ToSchema)]
-pub struct NotifyUploadRequest {
-    pub s3_key: String,
-}
-
+/// Notifies the system that a file upload is complete.
+///
+/// **Flow:**
+/// 1. Client successfully uploads file to S3 using the pre-signed URL.
+/// 2. Client calls this endpoint with the `s3_key`.
+/// 3. System updates the bookmark status to `pending_analysis`.
+/// 4. (Optional) System triggers an async job for content extraction/AI analysis.
 #[utoipa::path(
   post, path = "/v1/bookmark/notify",
   operation_id = "v1.bookmark.notify",
@@ -172,6 +159,10 @@ async fn notify_upload<C: Context>(
     Ok(StatusCode::OK)
 }
 
+/// Retrieves a detailed view of a specific bookmark.
+///
+/// Returns the bookmark metadata, S3 key, status, AI summary, and associated tags.
+/// Requires the user to be the owner of the bookmark.
 #[utoipa::path(
     get,
     path = "/v1/bookmark/{id}",
@@ -205,6 +196,10 @@ async fn get_bookmark_view<C: Context>(
     }))
 }
 
+/// Lists bookmarks for the current authenticated user.
+///
+/// Supports pagination (`page`, `page_size`) and filtering by tags.
+/// Returns a lightweight `PreviewBookmark` list suitable for UI cards.
 #[utoipa::path(
     get,
     path = "/v1/bookmarks",
@@ -262,21 +257,9 @@ async fn list_bookmark_view<C: Context>(
     Ok(Json(response))
 }
 
-#[derive(serde::Deserialize, utoipa::ToSchema)]
-pub struct CheckBookmarkRequest {
-    bookmark_url: String,
-}
-
-#[derive(serde::Serialize, utoipa::ToSchema)]
-pub struct CheckBookmarkResponse {
-    id: Uuid,
-    bookmark_url: String,
-    status: String,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
-    tags: Vec<Tag>,
-}
-
+/// Checks if a specific website URL is already bookmarked by the user.
+///
+/// Useful for browser extensions or UI checks to prevent duplicate submissions.
 #[utoipa::path(
     post,
     path = "/v1/bookmark/check",
@@ -318,6 +301,10 @@ async fn check_if_website_is_bookmarked<C: Context>(
     }))
 }
 
+/// Permanently deletes a bookmark.
+///
+/// This removes the database entry and deletes the associated file from S3.
+/// Requires the user to be the owner of the bookmark.
 #[utoipa::path(
     delete,
     path = "/v1/bookmark/{id}",
@@ -357,11 +344,9 @@ async fn delete_bookmark<C: Context>(
     Ok(StatusCode::OK)
 }
 
-#[derive(serde::Deserialize, utoipa::ToSchema)]
-pub struct AddTagRequest {
-    pub name: String,
-}
-
+/// Adds a tag to a specific bookmark.
+///
+/// If the tag does not exist, it will be created.
 #[utoipa::path(
     post,
     path = "/v1/bookmark/{id}/tags",
@@ -396,6 +381,10 @@ async fn add_tag<C: Context>(
     Ok(StatusCode::OK)
 }
 
+/// Removes a specific tag from a bookmark.
+///
+/// This dissociates the tag from the bookmark. It does not necessarily delete the tag itself
+/// from the system unless it is no longer used by any bookmark.
 #[utoipa::path(
     delete,
     path = "/v1/bookmark/{id}/tags/{name}",

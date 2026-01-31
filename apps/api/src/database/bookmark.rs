@@ -1,3 +1,9 @@
+//! # Bookmark Data Access Layer
+//!
+//! This module provides the `BookmarkHub`, which encapsulates all database interactions
+//! related to bookmarks. It handles CRUD operations, tagging logic, state transitions,
+//! and specialized queries like semantic search.
+
 use crate::{
     db::Error,
     models::{Bookmark, Tag},
@@ -7,15 +13,24 @@ use uuid::Uuid;
 
 use crate::models::BookmarkTagRow;
 
+/// Central hub for all Bookmark-related database operations.
+///
+/// This struct holds a connection pool and provides async methods to interact
+/// with the `api.bookmarks`, `api.tags`, and `api.bookmark_tags` tables.
 #[derive(Debug, Clone)]
 pub struct BookmarkHub {
     pool: PgPool,
 }
+
 impl BookmarkHub {
+    /// Creates a new `BookmarkHub` instance with the given database pool.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
 
+    /// Retrieves a single bookmark by its UUID and owner ID.
+    ///
+    /// Returns `Error::NotFound` if the bookmark does not exist or belongs to another user.
     pub async fn get_by_id_and_owner(&self, id: Uuid, user_id: &str) -> Result<Bookmark, Error> {
         sqlx::query_as::<sqlx::Postgres, Bookmark>(
             r#"
@@ -37,6 +52,7 @@ impl BookmarkHub {
         })
     }
 
+    /// Fetches all tags associated with a specific bookmark.
     pub async fn get_tags_for_bookmark(&self, bookmark_id: Uuid) -> Result<Vec<Tag>, Error> {
         sqlx::query_as::<sqlx::Postgres, Tag>(
             r#"
@@ -54,6 +70,10 @@ impl BookmarkHub {
         .map_err(Error::Unexpected)
     }
 
+    /// Creates a new bookmark record in the 'pending_upload' state.
+    ///
+    /// This is the first step in the bookmark creation flow, called before the client
+    /// uploads the file to S3.
     pub async fn create_pending_bookmark(
         &self,
         user_id: &str,
@@ -79,6 +99,10 @@ impl BookmarkHub {
         Ok(())
     }
 
+    /// Transitions a bookmark from 'pending_upload' to 'pending_analysis'.
+    ///
+    /// Called when the client notifies the API that the file upload is complete.
+    /// Returns the updated bookmark.
     pub async fn transition_to_analysis(&self, s3_key: &str) -> Result<Bookmark, Error> {
         sqlx::query_as::<_, Bookmark>(
             r#"
@@ -105,6 +129,10 @@ impl BookmarkHub {
         .map_err(Error::Unexpected)
     }
 
+    /// Lists bookmarks for a user with optional pagination and tag filtering.
+    ///
+    /// - `limit` and `offset` control pagination.
+    /// - `tags`: If provided, only bookmarks containing *any* of the specified tags are returned.
     pub async fn list_bookmarks(
         &self,
         user_id: &str,
@@ -144,6 +172,9 @@ impl BookmarkHub {
         .map_err(Error::Unexpected)
     }
 
+    /// Efficiently fetches all tags for a list of bookmark IDs.
+    ///
+    /// Used to populate the tags for a list view without N+1 query problems.
     pub async fn get_tags_for_list(&self, ids: &[Uuid]) -> Result<Vec<(Uuid, Tag)>, Error> {
         let rows = sqlx::query_as::<_, BookmarkTagRow>(
             r#"
@@ -175,6 +206,9 @@ impl BookmarkHub {
             .collect())
     }
 
+    /// Retrieves a bookmark by its original URL and owner ID.
+    ///
+    /// Used to check if a website has already been bookmarked by the user.
     pub async fn get_by_url_and_owner(
         &self,
         url: &String,
@@ -200,6 +234,10 @@ impl BookmarkHub {
         })
     }
 
+    /// Deletes a bookmark by its ID.
+    ///
+    /// This removes the record from the database but does not handle S3 deletion.
+    /// S3 deletion should be handled by the caller or a service layer.
     pub async fn delete(&self, id: Uuid) -> Result<(), Error> {
         sqlx::query(
             r#"
@@ -214,6 +252,12 @@ impl BookmarkHub {
         Ok(())
     }
 
+    /// Adds a tag to a bookmark.
+    ///
+    /// Logic:
+    /// 1. Inserts the tag into `api.tags` if it doesn't exist (using `ON CONFLICT DO NOTHING`).
+    /// 2. Retrieves the tag ID.
+    /// 3. Links the tag to the bookmark in `api.bookmark_tags`.
     pub async fn add_tag(
         &self,
         bookmark_id: Uuid,
@@ -255,6 +299,13 @@ impl BookmarkHub {
         Ok(())
     }
 
+    /// Removes a tag from a bookmark.
+    ///
+    /// Logic:
+    /// 1. Finds the tag ID.
+    /// 2. Removes the link from `api.bookmark_tags`.
+    /// 3. Checks if the tag is orphaned (no longer used by any bookmark).
+    /// 4. If orphaned, deletes the tag from `api.tags` to keep the table clean.
     pub async fn remove_tag(
         &self,
         bookmark_id: Uuid,
