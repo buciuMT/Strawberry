@@ -23,7 +23,16 @@ export const Route = createRootRouteWithContext<{ query: QueryClient }>()({
       { title: "Strawberry | App" },
       { lang: "en" },
     ],
-    links: [{ rel: "stylesheet", href: styles }],
+    links: [
+      { rel: "stylesheet", href: styles },
+
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        // sizes: '32x32',
+        href: "/favicon.svg",
+      },
+    ],
     scripts: [{ children: detectorScript }],
   }),
 
