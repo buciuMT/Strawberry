@@ -15,3 +15,4 @@ s3_data/
 **.env.bak
 .output
 out/
+.auth
