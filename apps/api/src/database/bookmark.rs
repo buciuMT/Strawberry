@@ -213,4 +213,68 @@ impl BookmarkHub {
 
         Ok(())
     }
+
+    pub async fn add_tag(
+        &self,
+        bookmark_id: Uuid,
+        user_id: &str,
+        tag_name: &str,
+    ) -> Result<(), Error> {
+        let tag_id: Uuid = sqlx::query_scalar(
+            r#"
+            WITH inserted_tag AS (
+                INSERT INTO api.tags (user_id, name)
+                VALUES ($1, $2)
+                ON CONFLICT (user_id, name) DO NOTHING
+                RETURNING id
+            )
+            SELECT id FROM inserted_tag
+            UNION
+            SELECT id FROM api.tags WHERE user_id = $1 AND name = $2
+            "#,
+        )
+        .bind(user_id)
+        .bind(tag_name)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        sqlx::query(
+            r#"
+            INSERT INTO api.bookmark_tags (bookmark_id, tag_id, origin)
+            VALUES ($1, $2, 'manual')
+            ON CONFLICT (bookmark_id, tag_id) DO NOTHING
+            "#,
+        )
+        .bind(bookmark_id)
+        .bind(tag_id)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
+
+    pub async fn remove_tag(
+        &self,
+        bookmark_id: Uuid,
+        user_id: &str,
+        tag_name: &str,
+    ) -> Result<(), Error> {
+        sqlx::query(
+            r#"
+            DELETE FROM api.bookmark_tags
+            WHERE bookmark_id = $1 
+            AND tag_id = (SELECT id FROM api.tags WHERE user_id = $2 AND name = $3)
+            "#,
+        )
+        .bind(bookmark_id)
+        .bind(user_id)
+        .bind(tag_name)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
 }

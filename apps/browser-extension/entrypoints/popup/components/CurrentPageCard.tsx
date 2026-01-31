@@ -55,29 +55,53 @@ export function CurrentPageCard({
   const client = useApi();
   const queryClient = useQueryClient();
 
-  const handleTagsChange = async (newTags: string[]) => {
-    console.log("Updating tags for:", url, newTags);
-    if (!client) {
+  const handleAddTag = async (tag: string) => {
+    if (!id || !client) {
       return;
     }
-
     try {
-      // Placeholder for actual API call
-      // await client.v1.bookmark.updateTags({ url, tags: newTags });
-      console.log("Tags updated successfully locally (placeholder)");
+      const { error } = await client.v1.bookmark.addTag({
+        id,
+        addTagRequest: { name: tag },
+      });
+      if (error) {
+        throw new Error("Failed to add tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
     } catch (err) {
-      console.error("Failed to update tags:", err);
+      console.error("Failed to add tag:", err);
+      throw err;
+    }
+  };
+
+  const handleRemoveTag = async (tag: string) => {
+    if (!id || !client) {
+      return;
+    }
+    try {
+      const { error } = await client.v1.bookmark.removeTag({
+        id,
+        name: tag,
+      });
+      if (error) {
+        throw new Error("Failed to remove tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
+    } catch (err) {
+      console.error("Failed to remove tag:", err);
+      throw err;
     }
   };
 
   const handleDelete = async () => {
     if (!id) {
-        console.error("No bookmark ID found for deletion");
-        return;
+      console.error("No bookmark ID found for deletion");
+      return;
     }
     try {
       if (client) {
-        // @ts-ignore - SDK might not be regenerated yet
         await client.v1.bookmark.delete({ id });
         console.log("API: Delete bookmark", id);
       }
@@ -109,7 +133,6 @@ export function CurrentPageCard({
   useEffect(() => {
     setIsDeleted(false);
   }, [url]);
-
 
   // Combine local trigger state with persistent storage state
   // We use local state to show "Saving..." immediately on click before storage updates
@@ -190,17 +213,21 @@ export function CurrentPageCard({
           {isSaved ? (
             <div className="animate-slide-up space-y-3">
               {/* Tags */}
-              <TagList initialTags={tags} onChange={handleTagsChange} />
+              <TagList
+                initialTags={tags}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+              />
 
               <div className="flex justify-end border-t border-border/40 pt-2">
                 <AlertDialog.Root>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[10px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    size="lg"
+                    className="h-6 px-2 text-[13px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     render={<AlertDialog.Trigger />}
                   >
-                    <Trash2 className="mr-1.5 h-3 w-3" />
+                    <Trash2 className="mr-1.5 h-4 w-4" />
                     Remove
                   </Button>
                   <AlertDialog.Popup className="w-64">

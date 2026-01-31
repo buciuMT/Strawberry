@@ -4,13 +4,15 @@ import { useState, useRef, useEffect } from "react";
 
 interface TagListProps {
   initialTags?: string[];
-  onChange?: (tags: string[]) => void;
+  onAddTag?: (tag: string) => Promise<void>;
+  onRemoveTag?: (tag: string) => Promise<void>;
   readOnly?: boolean;
 }
 
 export function TagList({
   initialTags = [],
-  onChange,
+  onAddTag,
+  onRemoveTag,
   readOnly = false,
 }: TagListProps) {
   const [tags, setTags] = useState<string[]>(initialTags);
@@ -24,23 +26,44 @@ export function TagList({
     }
   }, [isAddingTag]);
 
-  const handleTagsChange = (newTags: string[]) => {
-    setTags(newTags);
-    onChange?.(newTags);
+  useEffect(() => {
+    setTags(initialTags);
+  }, [initialTags]);
+
+  const handleRemoveTag = async (tagToRemove: string) => {
+    if (readOnly) {
+      return;
+    }
+    try {
+      if (onRemoveTag) {
+        await onRemoveTag(tagToRemove);
+      }
+      setTags((prev) => prev.filter((t) => t !== tagToRemove));
+    } catch (e) {
+      console.error("Failed to remove tag", e);
+    }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    if (readOnly) return;
-    handleTagsChange(tags.filter((t) => t !== tagToRemove));
-  };
-
-  const handleAddTag = () => {
+  const handleAddTag = async () => {
     const trimmed = newTag.trim();
     if (trimmed && !tags.includes(trimmed)) {
-      handleTagsChange([...tags, trimmed]);
+      try {
+        if (onAddTag) {
+          await onAddTag(trimmed);
+        }
+        setTags((prev) => [...prev, trimmed]);
+        setNewTag("");
+        setIsAddingTag(false);
+      } catch (e) {
+        console.error("Failed to add tag", e);
+      }
+    } else {
+      // If empty or duplicate, just close input
+      if (!trimmed) {
+        setIsAddingTag(false);
+      }
+      setNewTag("");
     }
-    setNewTag("");
-    setIsAddingTag(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -91,8 +114,11 @@ export function TagList({
               onChange={(e) => setNewTag(e.target.value)}
               onKeyDown={handleKeyDown}
               onBlur={() => {
-                if (!newTag.trim()) setIsAddingTag(false);
-                else handleAddTag();
+                if (newTag.trim()) {
+                  handleAddTag();
+                } else {
+                  setIsAddingTag(false);
+                }
               }}
             />
           </div>
