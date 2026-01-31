@@ -217,18 +217,14 @@ async fn list_bookmark_view<C: Context>(
     Authorized(actor): Authorized,
     Query(params): Query<ListBookmarksQuery>,
 ) -> Result<impl IntoResponse> {
-    let page_size = params.page_size.unwrap_or(10);
-    let page = params.page.unwrap_or(1);
-    let offset = (page - 1) * page_size;
-
-    let tags_vec: Option<Vec<String>> = params
-        .tags
-        .map(|s| s.split(',').map(|t| t.trim().to_string()).collect());
+    // Refactored logic to helpers to make unit testing possible
+    let (limit, offset) = calculate_pagination(params.page, params.page_size);
+    let tags_vec = parse_tags(params.tags);
 
     let bookmarks: Vec<Bookmark> = ctx
         .db()
         .bookmarks
-        .list_bookmarks(actor.id(), page_size, offset, tags_vec)
+        .list_bookmarks(actor.id(), limit, offset, tags_vec)
         .await?;
 
     let bookmark_ids: Vec<Uuid> = bookmarks.iter().map(|b| b.id).collect();
@@ -336,4 +332,118 @@ async fn delete_bookmark<C: Context>(
     })?;
 
     Ok(StatusCode::OK)
+}
+
+/// Calculates SQL LIMIT and OFFSET based on page number and page size.
+fn calculate_pagination(page: Option<i64>, page_size: Option<i64>) -> (i64, i64) {
+    let limit = page_size.unwrap_or(10).max(1); // Ensure we don't request 0 or negative items
+    let page_num = page.unwrap_or(1).max(1); // Ensure we don't go to page 0 or negative
+    let offset = (page_num - 1) * limit;
+    (limit, offset)
+}
+
+/// Parses a comma-separated string of tags into a Vector.
+fn parse_tags(tags: Option<String>) -> Option<Vec<String>> {
+    tags.map(|s| {
+        s.split(',')
+            .map(|t| t.trim().to_string())
+            .filter(|t| !t.is_empty()) // Clean empty strings (e.g., "tag1,,tag2")
+            .collect()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_pagination_defaults() {
+        // If nothing is provided, should default to Page 1, Size 10 (Offset 0)
+        let (limit, offset) = calculate_pagination(None, None);
+        assert_eq!(limit, 10);
+        assert_eq!(offset, 0);
+    }
+
+    #[test]
+    fn test_pagination_custom() {
+        // Page 2, Size 20 -> Should be limit 20, offset 20
+        let (limit, offset) = calculate_pagination(Some(2), Some(20));
+        assert_eq!(limit, 20);
+        assert_eq!(offset, 20);
+    }
+
+    #[test]
+    fn test_pagination_calculation_page_3() {
+        // Page 3, Size 10 -> Offset should be (3-1)*10 = 20
+        let (limit, offset) = calculate_pagination(Some(3), Some(10));
+        assert_eq!(limit, 10);
+        assert_eq!(offset, 20);
+    }
+
+    #[test]
+    fn test_pagination_robustness_zero() {
+        // If client sends 0 or negative, we should handle it safely
+        let (limit, offset) = calculate_pagination(Some(0), Some(0));
+        assert_eq!(limit, 1); // Min limit
+        assert_eq!(offset, 0); // Min page 1 -> offset 0
+    }
+
+    #[test]
+    fn test_pagination_robustness_negative() {
+        let (limit, offset) = calculate_pagination(Some(-5), Some(-10));
+        assert_eq!(limit, 1);
+        assert_eq!(offset, 0);
+    }
+
+    #[test]
+    fn test_parse_tags_simple() {
+        let input = Some("rust,coding".to_string());
+        let result = parse_tags(input).unwrap();
+        assert_eq!(result, vec!["rust", "coding"]);
+    }
+
+    #[test]
+    fn test_parse_tags_with_spaces() {
+        // Should trim whitespace around commas
+        let input = Some(" rust , coding ,  algorithm ".to_string());
+        let result = parse_tags(input).unwrap();
+        assert_eq!(result, vec!["rust", "coding", "algorithm"]);
+    }
+
+    #[test]
+    fn test_parse_tags_single() {
+        let input = Some("rust".to_string());
+        let result = parse_tags(input).unwrap();
+        assert_eq!(result, vec!["rust"]);
+    }
+
+    #[test]
+    fn test_parse_tags_empty_string() {
+        // "tag1,,tag2" should ideally skip the empty one
+        let input = Some("tag1,,tag2".to_string());
+        let result = parse_tags(input).unwrap();
+        assert_eq!(result, vec!["tag1", "tag2"]);
+    }
+
+    #[test]
+    fn test_parse_tags_none() {
+        let result = parse_tags(None);
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_check_bookmark_request_construction() {
+        // Simply ensure we can instantiate the DTOs used in the handlers
+        // This validates that the models are imported correctly
+        let req = CheckBookmarkRequest {
+            bookmark_url: "https://example.com".to_string(),
+        };
+        assert_eq!(req.bookmark_url, "https://example.com");
+    }
+
+    #[test]
+    fn test_constants() {
+        // Ensures the API Tag constant doesn't accidentally change
+        assert_eq!(TAG, "Bookmark");
+    }
 }
