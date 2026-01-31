@@ -4,8 +4,8 @@ import * as v from 'valibot';
 
 import { buildClientParams, type Client, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckBookmarkRequest, CreateBookmarkRequest, GetBookmarkViewErrors, GetBookmarkViewResponses, NotifyUploadRequest, UploadRequest, V1BookmarkCheckErrors, V1BookmarkCheckResponses, V1BookmarkCreatePresignedErrors, V1BookmarkCreatePresignedResponses, V1BookmarkListErrors, V1BookmarkListResponses, V1BookmarkNotifyErrors, V1BookmarkNotifyResponses, V1FooAuthnBarErrors, V1FooAuthnBarResponses, V1FooBarResponses, V1FooTestUploadResponses } from './types.gen';
-import { vGetBookmarkViewData, vGetBookmarkViewResponse, vV1BookmarkCheckData, vV1BookmarkCheckResponse, vV1BookmarkCreatePresignedData, vV1BookmarkCreatePresignedResponse, vV1BookmarkListData, vV1BookmarkListResponse, vV1BookmarkNotifyData, vV1FooAuthnBarData, vV1FooAuthnBarResponse, vV1FooBarData, vV1FooBarResponse, vV1FooTestUploadData, vV1FooTestUploadResponse } from './valibot.gen';
+import type { AddTagRequest, CheckBookmarkRequest, CreateBookmarkRequest, GetBookmarkViewErrors, GetBookmarkViewResponses, NotifyUploadRequest, UploadRequest, V1BookmarkAddTagErrors, V1BookmarkAddTagResponses, V1BookmarkCheckErrors, V1BookmarkCheckResponses, V1BookmarkCreatePresignedErrors, V1BookmarkCreatePresignedResponses, V1BookmarkDeleteErrors, V1BookmarkDeleteResponses, V1BookmarkListErrors, V1BookmarkListResponses, V1BookmarkNotifyErrors, V1BookmarkNotifyResponses, V1BookmarkRemoveTagErrors, V1BookmarkRemoveTagResponses, V1FooAuthnBarErrors, V1FooAuthnBarResponses, V1FooBarResponses, V1FooTestUploadResponses } from './types.gen';
+import { vGetBookmarkViewData, vGetBookmarkViewResponse, vV1BookmarkAddTagData, vV1BookmarkCheckData, vV1BookmarkCheckResponse, vV1BookmarkCreatePresignedData, vV1BookmarkCreatePresignedResponse, vV1BookmarkDeleteData, vV1BookmarkListData, vV1BookmarkListResponse, vV1BookmarkNotifyData, vV1BookmarkRemoveTagData, vV1FooAuthnBarData, vV1FooAuthnBarResponse, vV1FooBarData, vV1FooBarResponse, vV1FooTestUploadData, vV1FooTestUploadResponse } from './valibot.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -103,6 +103,52 @@ export class Bookmark extends HeyApiClient {
                 ...options?.headers,
                 ...params.headers
             }
+        });
+    }
+    
+    public delete<ThrowOnError extends boolean = false>(parameters: {
+        id: string;
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }] }]);
+        return (options?.client ?? this.client).delete<V1BookmarkDeleteResponses, V1BookmarkDeleteErrors, ThrowOnError>({
+            requestValidator: async (data) => await v.parseAsync(vV1BookmarkDeleteData, data),
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/v1/bookmark/{id}',
+            ...options,
+            ...params
+        });
+    }
+    
+    public addTag<ThrowOnError extends boolean = false>(parameters: {
+        id: string;
+        addTagRequest: AddTagRequest;
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }, { key: 'addTagRequest', map: 'body' }] }]);
+        return (options?.client ?? this.client).post<V1BookmarkAddTagResponses, V1BookmarkAddTagErrors, ThrowOnError>({
+            requestValidator: async (data) => await v.parseAsync(vV1BookmarkAddTagData, data),
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/v1/bookmark/{id}/tags',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    public removeTag<ThrowOnError extends boolean = false>(parameters: {
+        id: string;
+        name: string;
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }, { in: 'path', key: 'name' }] }]);
+        return (options?.client ?? this.client).delete<V1BookmarkRemoveTagResponses, V1BookmarkRemoveTagErrors, ThrowOnError>({
+            requestValidator: async (data) => await v.parseAsync(vV1BookmarkRemoveTagData, data),
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/v1/bookmark/{id}/tags/{name}',
+            ...options,
+            ...params
         });
     }
     

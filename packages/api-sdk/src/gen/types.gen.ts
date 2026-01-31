@@ -4,6 +4,10 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
+export type AddTagRequest = {
+    name: string;
+};
+
 export type AuthnBarResponse = {
     user_id: string;
 };
@@ -33,7 +37,9 @@ export type CheckBookmarkRequest = {
 export type CheckBookmarkResponse = {
     bookmark_url: string;
     created_at: string;
+    id: string;
     status: string;
+    tags: Array<Tag>;
     updated_at: string;
 };
 
@@ -146,6 +152,36 @@ export type V1BookmarkCreatePresignedResponses = {
 
 export type V1BookmarkCreatePresignedResponse = V1BookmarkCreatePresignedResponses[keyof V1BookmarkCreatePresignedResponses];
 
+export type V1BookmarkDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * The UUID of the bookmark
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/v1/bookmark/{id}';
+};
+
+export type V1BookmarkDeleteErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Bookmark not found
+     */
+    404: unknown;
+};
+
+export type V1BookmarkDeleteResponses = {
+    /**
+     * Bookmark deleted
+     */
+    200: unknown;
+};
+
 export type GetBookmarkViewData = {
     body?: never;
     path: {
@@ -170,6 +206,70 @@ export type GetBookmarkViewResponses = {
 };
 
 export type GetBookmarkViewResponse = GetBookmarkViewResponses[keyof GetBookmarkViewResponses];
+
+export type V1BookmarkAddTagData = {
+    body: AddTagRequest;
+    path: {
+        /**
+         * The UUID of the bookmark
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/v1/bookmark/{id}/tags';
+};
+
+export type V1BookmarkAddTagErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Bookmark not found
+     */
+    404: unknown;
+};
+
+export type V1BookmarkAddTagResponses = {
+    /**
+     * Tag added to bookmark
+     */
+    200: unknown;
+};
+
+export type V1BookmarkRemoveTagData = {
+    body?: never;
+    path: {
+        /**
+         * The UUID of the bookmark
+         */
+        id: string;
+        /**
+         * The name of the tag
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/v1/bookmark/{id}/tags/{name}';
+};
+
+export type V1BookmarkRemoveTagErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Bookmark not found
+     */
+    404: unknown;
+};
+
+export type V1BookmarkRemoveTagResponses = {
+    /**
+     * Tag removed from bookmark
+     */
+    200: unknown;
+};
 
 export type V1BookmarkListData = {
     body?: never;

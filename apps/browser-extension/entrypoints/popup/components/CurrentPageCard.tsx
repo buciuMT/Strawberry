@@ -8,6 +8,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useBookmarkStatus } from "../../../utils/use-bookmark-status";
 import { useApi } from "../../../utils/api-context";
 import { bookmarkStatuses } from "../../../utils/storage";
@@ -48,31 +49,61 @@ export function CurrentPageCard({
 }: CurrentPageCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [localIsSaving, setLocalIsSaving] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
 
-  const { status } = useBookmarkStatus(url);
+  const { status, id } = useBookmarkStatus(url);
   const client = useApi();
+  const queryClient = useQueryClient();
 
-  const handleTagsChange = async (newTags: string[]) => {
-    console.log("Updating tags for:", url, newTags);
-    if (!client) {
+  const handleAddTag = async (tag: string) => {
+    if (!id || !client) {
       return;
     }
-
     try {
-      // Placeholder for actual API call
-      // await client.v1.bookmark.updateTags({ url, tags: newTags });
-      console.log("Tags updated successfully locally (placeholder)");
+      const { error } = await client.v1.bookmark.addTag({
+        id,
+        addTagRequest: { name: tag },
+      });
+      if (error) {
+        throw new Error("Failed to add tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
     } catch (err) {
-      console.error("Failed to update tags:", err);
+      console.error("Failed to add tag:", err);
+      throw err;
+    }
+  };
+
+  const handleRemoveTag = async (tag: string) => {
+    if (!id || !client) {
+      return;
+    }
+    try {
+      const { error } = await client.v1.bookmark.removeTag({
+        id,
+        name: tag,
+      });
+      if (error) {
+        throw new Error("Failed to remove tag");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
+    } catch (err) {
+      console.error("Failed to remove tag:", err);
+      throw err;
     }
   };
 
   const handleDelete = async () => {
+    if (!id) {
+      console.error("No bookmark ID found for deletion");
+      return;
+    }
     try {
       if (client) {
-        // Placeholder for actual API call
-        // await client.v1.bookmark.delete({ url });
-        console.log("API: Delete bookmark", url);
+        await client.v1.bookmark.delete({ id });
+        console.log("API: Delete bookmark", id);
       }
 
       // Update local storage to simulate deletion and update UI immediately
@@ -80,6 +111,8 @@ export function CurrentPageCard({
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { [url]: _, ...rest } = currentStorage;
       await bookmarkStatuses.setValue(rest);
+      setIsDeleted(true);
+      queryClient.invalidateQueries({ queryKey: ["bookmarkStatus", url] });
     } catch (e) {
       console.error("Delete failed", e);
     }
@@ -92,16 +125,27 @@ export function CurrentPageCard({
     if (status === "saving" || status === "saved" || status === "error") {
       setLocalIsSaving(false);
     }
+    // If status becomes idle (e.g. removed from storage) and we didn't just delete it,
+    // we might want to respect that. But for now, isDeleted handles the local action.
   }, [status]);
+
+  // Reset isDeleted if we navigate to a new URL
+  useEffect(() => {
+    setIsDeleted(false);
+  }, [url]);
 
   // Combine local trigger state with persistent storage state
   // We use local state to show "Saving..." immediately on click before storage updates
   const isSaving = localIsSaving || status === "saving";
-  const isSaved = initialIsBookmarked || status === "saved";
+  // We consider it saved if:
+  // 1. Backend said so initially (initialIsBookmarked) AND we haven't deleted it locally
+  // 2. OR storage says "saved" (which means we saved it recently or sync confirmed it)
+  const isSaved = !isDeleted && (initialIsBookmarked || status === "saved");
   const isError = status === "error";
 
   const handleSave = async () => {
     setLocalIsSaving(true);
+    setIsDeleted(false); // Reset deleted state if we try to save again
     try {
       const [tab] = await browser.tabs.query({
         active: true,
@@ -169,20 +213,23 @@ export function CurrentPageCard({
           {isSaved ? (
             <div className="animate-slide-up space-y-3">
               {/* Tags */}
-              <TagList initialTags={tags} onChange={handleTagsChange} />
+              <TagList
+                initialTags={tags}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+              />
 
               <div className="flex justify-end border-t border-border/40 pt-2">
                 <AlertDialog.Root>
-                  <AlertDialog.Trigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2 text-[10px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <Trash2 className="mr-1.5 h-3 w-3" />
-                      Remove
-                    </Button>
-                  </AlertDialog.Trigger>
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    className="h-6 px-2 text-[13px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    render={<AlertDialog.Trigger />}
+                  >
+                    <Trash2 className="mr-1.5 h-4 w-4" />
+                    Remove
+                  </Button>
                   <AlertDialog.Popup className="w-64">
                     <AlertDialog.Header>
                       <AlertDialog.Title className="text-sm">
@@ -194,25 +241,23 @@ export function CurrentPageCard({
                       </AlertDialog.Description>
                     </AlertDialog.Header>
                     <AlertDialog.Footer variant="bare" className="pt-2">
-                      <AlertDialog.Close asChild>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 text-xs"
-                        >
-                          Cancel
-                        </Button>
-                      </AlertDialog.Close>
-                      <AlertDialog.Close asChild>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          className="h-7 text-xs"
-                          onClick={handleDelete}
-                        >
-                          Delete
-                        </Button>
-                      </AlertDialog.Close>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs"
+                        render={<AlertDialog.Close />}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={handleDelete}
+                        render={<AlertDialog.Close />}
+                      >
+                        Delete
+                      </Button>
                     </AlertDialog.Footer>
                   </AlertDialog.Popup>
                 </AlertDialog.Root>

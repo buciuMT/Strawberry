@@ -4,13 +4,15 @@ import { useState, useRef, useEffect } from "react";
 
 interface TagListProps {
   initialTags?: string[];
-  onChange?: (tags: string[]) => void;
+  onAddTag?: (tag: string) => Promise<void>;
+  onRemoveTag?: (tag: string) => Promise<void>;
   readOnly?: boolean;
 }
 
 export function TagList({
   initialTags = [],
-  onChange,
+  onAddTag,
+  onRemoveTag,
   readOnly = false,
 }: TagListProps) {
   const [tags, setTags] = useState<string[]>(initialTags);
@@ -24,23 +26,45 @@ export function TagList({
     }
   }, [isAddingTag]);
 
-  const handleTagsChange = (newTags: string[]) => {
-    setTags(newTags);
-    onChange?.(newTags);
+  useEffect(() => {
+    setTags(initialTags);
+  }, [initialTags]);
+
+  const handleRemoveTag = async (tagToRemove: string) => {
+    console.log("Removing tag:", tagToRemove);
+    if (readOnly) {
+      return;
+    }
+    try {
+      if (onRemoveTag) {
+        await onRemoveTag(tagToRemove);
+      }
+      setTags((prev) => prev.filter((t) => t !== tagToRemove));
+    } catch (e) {
+      console.error("Failed to remove tag", e);
+    }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    if (readOnly) return;
-    handleTagsChange(tags.filter((t) => t !== tagToRemove));
-  };
-
-  const handleAddTag = () => {
+  const handleAddTag = async () => {
     const trimmed = newTag.trim();
     if (trimmed && !tags.includes(trimmed)) {
-      handleTagsChange([...tags, trimmed]);
+      try {
+        if (onAddTag) {
+          await onAddTag(trimmed);
+        }
+        setTags((prev) => [...prev, trimmed]);
+        setNewTag("");
+        setIsAddingTag(false);
+      } catch (e) {
+        console.error("Failed to add tag", e);
+      }
+    } else {
+      // If empty or duplicate, just close input
+      if (!trimmed) {
+        setIsAddingTag(false);
+      }
+      setNewTag("");
     }
-    setNewTag("");
-    setIsAddingTag(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -59,13 +83,13 @@ export function TagList({
         <Badge
           key={tag}
           variant="info"
-          className="group/tag h-7 cursor-default border border-transparent bg-secondary/30 px-2.5 text-[13px] transition-all duration-200 hover:border-primary/20 hover:bg-primary/15 hover:text-primary pr-1.5"
+          className="group/tag h-7 cursor-default border border-transparent bg-secondary/30 pl-2.5 pr-1.5 text-[12px] font-medium transition-all duration-200 hover:border-primary/20 hover:bg-primary/15 hover:text-primary animate-in fade-in zoom-in-95 duration-300"
           style={{
-            animationDelay: `${idx * 70}ms`,
+            animationDelay: `${idx * 50}ms`,
             animationFillMode: "both",
           }}
         >
-          <Tag className="mr-1.5 h-3.5 w-3.5 opacity-60" />
+          <Tag className="mr-1.5 h-3 w-3 opacity-60" />
           {tag}
           {!readOnly && (
             <button
@@ -73,36 +97,39 @@ export function TagList({
                 e.stopPropagation();
                 handleRemoveTag(tag);
               }}
-              className="ml-1.5 flex h-4 w-4 items-center justify-center rounded-full opacity-0 hover:bg-primary/20 group-hover/tag:opacity-100 focus:opacity-100"
+              className="ml-1.5 flex h-4 w-4 items-center justify-center rounded-full opacity-40 transition-opacity hover:bg-primary/20 hover:opacity-100 group-hover/tag:opacity-100 focus:opacity-100"
             >
-              <X className="h-3 w-3" />
+              <X className="h-2.5 w-2.5" />
             </button>
           )}
         </Badge>
       ))}
       {!readOnly &&
         (isAddingTag ? (
-          <div className="h-7 w-28">
+          <div className="relative h-7 min-w-[80px] animate-in fade-in zoom-in-95 duration-200">
             <Input
               ref={inputRef}
               unstyled
-              className="h-7 w-full rounded-sm border border-primary/20 bg-background px-1.5 text-[13px] focus:outline-hidden focus:ring-1 focus:ring-primary/50"
+              className="h-7 w-full rounded-md border border-primary/30 bg-background px-2 text-[12px] shadow-xs ring-offset-background transition-all focus:outline-hidden focus:ring-1 focus:ring-primary/50"
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               onKeyDown={handleKeyDown}
               onBlur={() => {
-                if (!newTag.trim()) setIsAddingTag(false);
-                else handleAddTag();
+                if (newTag.trim()) {
+                  handleAddTag();
+                } else {
+                  setIsAddingTag(false);
+                }
               }}
             />
           </div>
         ) : (
           <Badge
             variant="outline"
-            className="h-7 cursor-pointer border-border border-dashed px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted/50 hover:text-foreground"
+            className="h-7 cursor-pointer border-border border-dashed bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
             onClick={() => setIsAddingTag(true)}
           >
-            + Add
+            <span className="mr-1 font-bold">+</span> Add Tag
           </Badge>
         ))}
     </div>

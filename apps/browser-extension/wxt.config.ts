@@ -7,6 +7,21 @@ import path from "node:path";
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: {
+    icons: {
+      16: "/icon/icon16.png",
+      32: "/icon/icon32.png",
+      48: "/icon/icon48.png",
+      128: "/icon/icon128.png",
+    },
+    action: {
+      default_icon: {
+        16: "/icon/icon16.png",
+        32: "/icon/icon32.png",
+        48: "/icon/icon48.png",
+        128: "/icon/icon128.png",
+      },
+      // ...
+    },
     permissions: [
       "cookies",
       "storage",
@@ -31,7 +46,7 @@ export default defineConfig({
       alias: {
         "single-file-core": path.resolve(
           __dirname,
-          "node_modules/single-file-core/single-file.js"
+          "node_modules/single-file-core/single-file.js",
         ),
       },
     },

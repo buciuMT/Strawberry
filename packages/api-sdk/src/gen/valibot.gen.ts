@@ -2,6 +2,10 @@
 
 import * as v from 'valibot';
 
+export const vAddTagRequest = v.object({
+    name: v.string()
+});
+
 export const vAuthnBarResponse = v.object({
     user_id: v.string()
 });
@@ -28,13 +32,6 @@ export const vCheckBookmarkRequest = v.object({
     bookmark_url: v.string()
 });
 
-export const vCheckBookmarkResponse = v.object({
-    bookmark_url: v.string(),
-    created_at: v.pipe(v.string(), v.isoTimestamp()),
-    status: v.string(),
-    updated_at: v.pipe(v.string(), v.isoTimestamp())
-});
-
 export const vExtension = v.picklist([
     'html',
     'txt',
@@ -59,6 +56,15 @@ export const vPresignedUrlResponse = v.object({
 export const vTag = v.object({
     tag_name: v.string(),
     tag_type: v.string()
+});
+
+export const vCheckBookmarkResponse = v.object({
+    bookmark_url: v.string(),
+    created_at: v.pipe(v.string(), v.isoTimestamp()),
+    id: v.pipe(v.string(), v.uuid()),
+    status: v.string(),
+    tags: v.array(vTag),
+    updated_at: v.pipe(v.string(), v.isoTimestamp())
 });
 
 export const vPreviewBookmark = v.object({
@@ -106,6 +112,14 @@ export const vV1BookmarkCreatePresignedData = v.object({
 
 export const vV1BookmarkCreatePresignedResponse = vPresignedUrlResponse;
 
+export const vV1BookmarkDeleteData = v.object({
+    body: v.optional(v.never()),
+    path: v.object({
+        id: v.pipe(v.string(), v.uuid())
+    }),
+    query: v.optional(v.never())
+});
+
 export const vGetBookmarkViewData = v.object({
     body: v.optional(v.never()),
     path: v.object({
@@ -115,6 +129,23 @@ export const vGetBookmarkViewData = v.object({
 });
 
 export const vGetBookmarkViewResponse = vBookmark;
+
+export const vV1BookmarkAddTagData = v.object({
+    body: vAddTagRequest,
+    path: v.object({
+        id: v.pipe(v.string(), v.uuid())
+    }),
+    query: v.optional(v.never())
+});
+
+export const vV1BookmarkRemoveTagData = v.object({
+    body: v.optional(v.never()),
+    path: v.object({
+        id: v.pipe(v.string(), v.uuid()),
+        name: v.string()
+    }),
+    query: v.optional(v.never())
+});
 
 export const vV1BookmarkListData = v.object({
     body: v.optional(v.never()),

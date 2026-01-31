@@ -17,10 +17,6 @@ function App() {
   const client = useApi();
   const isAuth = !!session;
 
-  console.log("Session state in Popup:", session);
-  console.log(isAuth);
-  const [tags] = useState<string[]>(["AI", "Productivity", "Tools"]);
-
   useEffect(() => {
     // Refresh session if the token changes (e.g. background script syncs logout)
     const unwatch = sessionToken.watch(async () => {
@@ -43,15 +39,13 @@ function App() {
 
   const currentUrl = currentTab?.url || null;
 
-  console.log("Current tab URL:", currentUrl);
-
   // Query for bookmark status (Source of Truth check)
-  const { data: isBookmarked, isLoading: isChecking } = useQuery({
+  const { data: bookmarkData, isLoading: isChecking } = useQuery({
     queryKey: ["bookmarkStatus", currentUrl],
     enabled: !!currentUrl && isAuth && !!client,
     queryFn: async () => {
       if (!currentUrl || !client) {
-        return false;
+        return null;
       }
       const url = currentUrl;
       console.log("Checking bookmark status for:", url);
@@ -72,26 +66,36 @@ function App() {
         // We update our local cache to match the backend's "Source of Truth"
         if (backendSaysIsSaved) {
           // Backend says "Saved" -> Ensure local storage matches
-          if (currentStorage[url]?.status !== "saved") {
+          // @ts-ignore
+          const bookmarkId = data?.id;
+          if (
+            currentStorage[url]?.status !== "saved" ||
+            currentStorage[url]?.id !== bookmarkId
+          ) {
             await bookmarkStatuses.setValue({
               ...currentStorage,
-              [url]: { status: "saved", timestamp: Date.now() },
+              [url]: {
+                status: "saved",
+                timestamp: Date.now(),
+                id: bookmarkId,
+              },
             });
           }
-        } else {
-          // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
-          // (e.g., user deleted it on another device). Remove it locally.
-          if (currentStorage[url]?.status === "saved") {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { [url]: _, ...rest } = currentStorage;
-            await bookmarkStatuses.setValue(rest);
-          }
+          return data;
         }
 
-        return backendSaysIsSaved;
+        // Backend says "Not Saved" -> If we have it as "saved", we are out of sync!
+        // (e.g., user deleted it on another device). Remove it locally.
+        if (currentStorage[url]?.status === "saved") {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const { [url]: _, ...rest } = currentStorage;
+          await bookmarkStatuses.setValue(rest);
+        }
+
+        return null;
       } catch (err) {
         console.error("Failed to check bookmark status:", err);
-        return false;
+        return null;
       }
     },
   });
@@ -108,6 +112,8 @@ function App() {
     );
   }
 
+  const tags = (bookmarkData?.tags || []).map((t: any) => t.tag_name);
+
   return (
     <div className="flex h-auto min-h-62.5 w-75 flex-col bg-background bg-dot-pattern text-foreground">
       <Header session={session} />
@@ -115,7 +121,7 @@ function App() {
       <main className="flex flex-1 flex-col justify-center p-3">
         {isAuth && currentUrl ? (
           <CurrentPageCard
-            isBookmarked={!!isBookmarked}
+            isBookmarked={!!bookmarkData}
             onBookmark={handleBookmark}
             tags={tags}
             url={currentUrl}
