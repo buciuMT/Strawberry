@@ -2,9 +2,9 @@ name: Frontend CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   quality_check:
@@ -26,8 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'pnpm'
-
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -44,3 +43,6 @@ jobs:
       # Run Formatting
       - name: Check Formatting
         run: pnpm exec turbo run fmt
+
+      - name: angle-ruler Typecheck
+        run: pnpm exec turbo run typecheck --filter=@strawberry/form-kit

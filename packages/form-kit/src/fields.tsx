@@ -23,7 +23,10 @@ export function FieldRoot({ children, ...props }: Field.Root.Props) {
       {...props}
     >
       {children}
-      <Field.Error match={!field.state.meta.isValid} errors={field.state.meta.errors} />
+      <Field.Error
+        match={!field.state.meta.isValid}
+        errors={field.state.meta.errors}
+      />
     </Field.Root>
   );
 }
@@ -40,7 +43,9 @@ export function FieldCard(props: Field.Root.Props) {
 }
 
 export function FieldInput(props: Input.Props) {
-  const field = useFieldContext<string | number | readonly string[] | undefined>();
+  const field = useFieldContext<
+    string | number | readonly string[] | undefined
+  >();
 
   return (
     <Input
@@ -52,10 +57,14 @@ export function FieldInput(props: Input.Props) {
   );
 }
 
-export function FieldCombobox<Value, Multiple extends boolean | undefined = false>(
-  props: Combobox.Root.Props<Value, Multiple>,
-) {
-  const field = useFieldContext<Combobox.Root.ValueType<Value, Multiple> | null>();
+export function FieldCombobox<
+  Value,
+  Multiple extends boolean | undefined = false,
+>(props: Combobox.Root.Props<Value, Multiple>) {
+  const field = useFieldContext<Combobox.Root.ValueType<
+    Value,
+    Multiple
+  > | null>();
 
   return (
     <Combobox.Root
@@ -79,9 +88,10 @@ export function FieldAutocomplete<T>(props: Autocomplete.Root.Props<T>) {
   );
 }
 
-export function FieldSelect<Value, Multiple extends boolean | undefined = false>(
-  props: Select.Root.Props<Value, Multiple>,
-) {
+export function FieldSelect<
+  Value,
+  Multiple extends boolean | undefined = false,
+>(props: Select.Root.Props<Value, Multiple>) {
   const field = useFieldContext<Select.Root.ValueType<Value, Multiple>>();
 
   return (
@@ -119,7 +129,8 @@ export function FieldRadioGroup<T>(
   return (
     <Radio.Group
       value={field.state.value}
-      onValueChange={field.handleChange}
+      // biome-ignore lint/suspicious/noExplicitAny: We need to cast here
+      onValueChange={field.handleChange as any}
       {...props}
     />
   );
