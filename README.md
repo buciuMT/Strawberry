@@ -1,133 +1,84 @@
-# Strawberry - AI-Powered Digital Archive
+# 🍓 Strawberry
 
-## Product Vision
+**AI-Powered Digital Archive for Knowledge Workers**
 
-**FOR** Knowledge Workers and Professionals actively curating digital resources
+Strawberry is an open-source, AI-powered digital archive designed to act as your "second brain." It moves beyond simple bookmarking by automatically synthesizing, connecting, and organizing your saved content for intelligent retrieval.
 
-**WHO** struggle with information overload and losing track of critical links, articles, and research across fragmented tools
+## 🌟 Features
 
-**Strawberry** is an AI-Powered Digital Archive
+- **One-Click Bookmarking**: Instantly save content via Chrome/Firefox extensions.
+- **Smart Extraction**: Automatically cleans articles, removing ads and clutter while preserving the full archive.
+- **AI Intelligence**:
+  - **Auto-Summarization**: Get instant TL;DR summaries (2-3 sentences).
+  - **Auto-Tagging**: Intelligent tag suggestions for effortless organization.
+- **Search & Discovery**: Full-text search across titles, content, and tags.
+- **Organization**: Nested collections, folders, and visual previews.
 
-**THAT** automatically synthesizes and connects saved content for instant context-aware retrieval
+## 🚀 Getting Started
 
-**UNLIKE** simple read-it-later apps and static browser bookmarks that require manual tagging and offer no intelligent summarization
+### Prerequisites
 
-**OUR PRODUCT** delivers a personalized "second brain" that anticipates knowledge gaps and turns raw links into reliable, searchable intelligence.
+- **Node.js**: v24+
+- **pnpm**: v10+
+- **Rust**: v1.92+
+- **Docker & Docker Compose**
+- **Nix** (Optional, for environment management)
 
-<!-- ### Vision Statement
+### Installation
 
-Strawberry transforms how professionals manage digital knowledge. By combining intelligent content synthesis with context-aware retrieval, we create a personalized "second brain" that doesn't just store information—it understands it, connects it, and makes it instantly accessible when you need it most.
+1.  **Environment Setup**
+    ```bash
+    make setup-env  # Copies .env.example files
+    make secrets    # Generates development secrets
+    ```
 
-### Core Value Propositions
+2.  **Install Dependencies**
+    ```bash
+    make install
+    ```
 
-1. **Intelligent Synthesis**: AI automatically synthesizes content, extracting key insights and connections
-2. **Context-Aware Retrieval**: Find information based on context and meaning, not just keywords
-3. **Automatic Knowledge Mapping**: Discover connections between saved content you never knew existed
-4. **Anticipatory Intelligence**: System anticipates knowledge gaps and surfaces relevant content proactively
-5. **Zero Manual Overhead**: No tagging, no folders—AI handles organization automatically
+3.  **Start Infrastructure**
+    ```bash
+    make up         # Starts Docker containers (Postgres, S3, etc.)
+    make migrate    # Runs database migrations
+    ```
 
-### Target Users
+### Running the App
 
-- **Knowledge Workers**: Managing research, articles, and professional resources
-- **Researchers & Academics**: Curating papers, studies, and reference materials
-- **Content Strategists**: Building knowledge bases for content creation
-- **Consultants & Analysts**: Organizing client research and industry insights
-- **Lifelong Learners**: Building personal knowledge repositories
+Use the provided `Makefile` to run different parts of the application:
 
-### Success Metrics
+| Command | Description |
+| :--- | :--- |
+| `make app` | Start the **Frontend** (TanStack Start) |
+| `make api` | Start the **Backend** (Rust/Axum) |
+| `make ext` | Start the **Browser Extension** (WXT) |
 
-- Information retrieval speed: Find relevant content in <5 seconds
-- Context relevance accuracy: >90% of AI-suggested connections deemed useful
-- User engagement: Users return to archived content 3x more than traditional bookmarks
-- Knowledge synthesis: Automatic discovery of 5+ meaningful connections per 100 saved items
-- Time savings: 70% reduction in time spent searching for previously saved information
+## 🛠 Tech Stack
 
----
+- **Monorepo**: Turborepo, pnpm workspaces, Cargo workspace
+- **Backend**: Rust (Axum, SQLx, OpenTelemetry)
+- **Frontend**: React (TanStack Start, TanStack Query, Tailwind CSS)
+- **Database**: PostgreSQL
+- **Infrastructure**: Docker Compose
 
-## Technology Stack
+## 📂 Project Structure
 
-### Frontend
-- **Framework**: React/Vue.js with TypeScript
-- **Browser Extension**: WebExtensions API (Chrome, Firefox compatible)
-- **UI Library**: Modern component library (shadcn/ui, Material-UI, or similar)
+- **`apps/`**: Applications (API, Web App, Browser Extension)
+- **`crates/`**: Rust shared libraries and crates
+- **`packages/`**: Node.js shared packages (UI, SDK, Theme)
+- **`infra/`**: Infrastructure configuration (Docker, Postgres)
 
-### Backend
-- **Language**: Go (Golang)
-- **API**: RESTful API with JWT authentication
-- **Background Jobs**: Worker pool for async processing
+## 📖 Documentation
 
-### AI/ML
-- **Language**: Python
-- **LLM Integration**: OpenAI API, Anthropic Claude, or local models
-- **Content Extraction**: Readability.js for clean content parsing
-- **Embedding**: Vector embeddings for semantic search
+- [Features & Roadmap](./docs/FEATURES.md)
+- [User Stories](./docs/USER_STORIES.md)
+- [Backlog](./docs/BACKLOG.md)
+- [Contributing Guide](./CONTRIBUTING.md)
 
-### Data Storage
-- **Primary Database**: PostgreSQL (user data, bookmarks metadata)
-- **Vector Database**: For semantic search capabilities
-- **Cache**: Redis for session management and job queues
-- **Object Storage**: For page screenshots and preserved content
+## 🤝 Contributing
 
-### Infrastructure
-- **Containerization**: Docker
-- **Orchestration**: Docker Compose (development), Kubernetes (production)
-- **Message Queue**: Redis/RabbitMQ for background job processing -->
-
----
-
-<!-- ## Project Structure
-
-```
-├── README.md                          # This file - Product Vision
-├── docs/
-│   ├── FEATURES.md                    # Detailed feature specifications
-│   ├── USER_STORIES.md                # User stories and scenarios
-│   ├── ARCHITECTURE.md                # C4 diagrams and architecture
-│   └── API.md                         # API documentation
-├── backend/                           # Go backend service
-│   ├── cmd/
-│   ├── internal/
-│   └── pkg/
-├── ai-service/                        # Python AI/ML service
-│   ├── src/
-│   └── requirements.txt
-├── frontend/                          # Web application
-│   └── src/
-├── extension/                         # Browser extension
-│   ├── manifest.json
-│   └── src/
-└── docker-compose.yml                 # Development environment
-```
-
---- -->
-
-<!-- ## Getting Started
-
-Coming soon - setup instructions will be added as development progresses. -->
-
-<!-- --- -->
-
-## Documentation
-
-- [Product Features](./docs/FEATURES.md) - Comprehensive feature list
-- [User Stories & Scenarios](./docs/USER_STORIES.md) - User stories with acceptance criteria
-<!-- - [Architecture](./docs/ARCHITECTURE.md) - C4 diagrams and technical architecture -->
-- [Contributing](./CONTRIBUTING.md) - How to contribute to this project
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
 
 ---
 
-## Development Status
-
-This project is currently in the planning phase. Check our [GitHub Projects](../../projects) for the current backlog and progress.
-
----
-
-## License
-
-[Add your license here]
-
----
-
-## Team
-
-[Add team members here]
+> _"The goal is to create a personalized knowledge repository that anticipates gaps and turns raw links into searchable intelligence."_
