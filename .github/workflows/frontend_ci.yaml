@@ -1,0 +1,46 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  quality_check:
+    name: Typecheck, Build & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Rebuild binaries
+        run: pnpm rebuild esbuild
+
+      - name: Build Theme (Turbo)
+        run: pnpm exec turbo run build --filter=@strawberry/theme
+
+      - name: Prepare Extension
+        run: pnpm --filter=browser-extension exec wxt prepare
+
+      # Run Formatting
+      - name: Check Formatting
+        run: pnpm exec turbo run fmt
