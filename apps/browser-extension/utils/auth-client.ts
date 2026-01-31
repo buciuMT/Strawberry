@@ -4,7 +4,7 @@ import { passkeyClient } from "@better-auth/passkey/client";
 import { sessionToken } from "./storage";
 
 // TODO: Pull this from environment variables or configuration
-const BASE_URL = "http://localhost:5173";
+const BASE_URL = import.meta.env.WXT_APP_URL || "localhost:5173";
 
 export const authClient = createAuthClient({
   baseURL: BASE_URL,
