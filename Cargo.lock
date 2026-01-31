@@ -4083,6 +4083,7 @@ dependencies = [
  "axum",
  "paste",
  "utoipa",
+ "utoipa-axum",
 ]
 
 [[package]]

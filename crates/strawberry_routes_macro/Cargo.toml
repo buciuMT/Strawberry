@@ -13,6 +13,7 @@ workspace = true
 doctest = true
 
 [dependencies]
+utoipa-axum = "0.2.0"
 axum.workspace = true
 paste = "1.0.15"
 utoipa.workspace = true
