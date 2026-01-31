@@ -6,7 +6,7 @@ secrets:
 enviroment: secrets
 	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ 
 
-up: enviroment
+up: environment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
 
 down:

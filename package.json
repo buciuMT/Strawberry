@@ -1,5 +1,5 @@
 {
-  "name": "strawbeerry",
+  "name": "strawberry",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "@biomejs/biome": "^2.3.11",
     "@strawberry/tsconfig": "workspace:*",
     "@types/node": "^24.10.1",
-    "turbo": "^2.7.4",
+    "turbo": "^2.8.0",
     "typescript": "^5.9.3"
   },
   "pnpm": {

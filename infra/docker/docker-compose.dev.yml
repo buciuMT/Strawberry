@@ -117,12 +117,90 @@ services:
     command: "-config /nats.conf"
     volumes:
       - "./nats.conf:/nats.conf"
-    secrets: 
+    secrets:
       - nats_api_ai_password
     env_file:
-        - .env
+      - .env
     networks:
-        - strawberry
+      - strawberry
+
+  api:
+    build:
+      context: ../../
+      dockerfile: apps/api/Dockerfile
+    container_name: strawberry-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - S3_ENDPOINT=http://s3:9000
+      - NATS_ENDPOINT=nats://nats-api-ai:4222
+      - JWKS_URL=http://app:5173/api/auth/jwks
+      - JWT_ISSUER=http://host.docker.internal:5173
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+    env_file:
+      - ../../apps/api/.env.prod
+    secrets:
+      - db_root_pass
+      - s3_root_pass
+      - nats_api_ai_password
+    depends_on:
+      db:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      nats-api-ai:
+        condition: service_started
+    networks:
+      - strawberry
+
+  app:
+    build:
+      context: ../../
+      dockerfile: apps/app/Dockerfile
+    container_name: strawberry-app
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    env_file:
+      - ../../apps/app/.env.prod
+    environment:
+      - NODE_ENV=production
+      - PORT=5173
+      - HOST=0.0.0.0
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+    depends_on:
+      - api
+    networks:
+      - strawberry
+
+  ai:
+    build:
+      context: ../../
+      dockerfile: apps/ai_service/Dockerfile
+    container_name: strawberry-ai-service
+    restart: unless-stopped
+    environment:
+      - S3_ENDPOINT=http://s3:9000
+      - NATS_ENDPOINT=nats://nats-api-ai:4222
+      - JWKS_URL=http://host.docker.internal:5173/api/auth/jwks
+      - JWT_ISSUER=http://host.docker.internal:5173
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://clickstack:4317
+    env_file:
+      - ../../apps/ai_service/.env.prod
+    secrets:
+      - db_root_pass
+      - s3_root_pass
+      - nats_api_ai_password
+    depends_on:
+      db:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      nats-api-ai:
+        condition: service_started
+    networks:
+      - strawberry
 
 secrets:
   db_root_pass:
@@ -146,7 +224,7 @@ volumes:
   clickstack_data:
     driver: local
   clickstack_logs:
-    driver: local 
+    driver: local
   rabbitmq_data:
     driver: local
   rabbitmq_logs:
