@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 @import "@strawberry/theme/tailwind";
 @import "@strawberry/theme/fonts";
 @import "@strawberry/ui/css";

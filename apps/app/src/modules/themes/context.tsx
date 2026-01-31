@@ -1,6 +1,6 @@
 import { ScriptOnce } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import React from "react";
-
 import {
   detectorScript,
   setupPreferredListener,
@@ -42,7 +42,10 @@ export function ThemeProvider(props: ThemeProvider.Props) {
   const [palette, setPalette] = React.useState<Palette>(storedPalette);
 
   React.useEffect(() => {
-    if (mode !== modes.auto) return;
+    if (mode !== modes.auto) {
+      return;
+    }
+
     return setupPreferredListener();
   }, [mode]);
 
@@ -63,7 +66,7 @@ export function ThemeProvider(props: ThemeProvider.Props) {
   };
 
   return (
-    <Context.Provider
+    <Context
       value={{
         palette,
         setPalette: setPalette_,
@@ -73,9 +76,9 @@ export function ThemeProvider(props: ThemeProvider.Props) {
         toggle,
       }}
     >
-      <ScriptOnce>{detectorScript}</ScriptOnce>
+      {/*<ScriptOnce>{detectorScript}</ScriptOnce>*/}
       {props.children}
-    </Context.Provider>
+    </Context>
   );
 }
 
@@ -85,4 +88,16 @@ export function use() {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
+}
+
+const getHTMLTheme = createIsomorphicFn()
+  .server(() => {})
+  .client(() => ({
+    "data-theme": document.documentElement.getAttribute("data-theme"),
+    "data-theme-auto": document.documentElement.getAttribute("data-theme-auto"),
+    "data-palette": document.documentElement.getAttribute("data-palette"),
+  }));
+
+export function useHTMLTheme() {
+  return getHTMLTheme();
 }

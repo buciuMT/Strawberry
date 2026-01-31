@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -euo pipefail
 
 SECRETS_DIR="./infra/docker/secrets/dev"
@@ -54,8 +54,12 @@ process_env_example() {
     if [[ "$processed" =~ ^([[:alnum:]_]+)=?$ ]]; then
       local key="${BASH_REMATCH[1]}"
       local val="${processed#*=}"
-      if [[ -z "$val" ]] && [[ -n "${DEFAULTS[$key]+isset}" ]]; then
-        processed="$key=${DEFAULTS[$key]}"
+      if [[ -z "$val" ]]; then
+        local default_val
+        default_val="$(get_default "$key")"
+        if [[ -n "$default_val" ]]; then
+          processed="$key=$default_val"
+        fi
       fi
     fi
 
@@ -88,9 +92,9 @@ find_env_examples() {
     return
   fi
 
-  while IFS= read -r -d '' file; do
+  find "$dir" -maxdepth 1 -type f -name ".env.example" | while IFS= read -r file; do
     process_env_example "$file"
-  done < <(find "$dir" -maxdepth 1 -type f -name ".env.example" -print0)
+  done
 }
 
 if [[ $# -eq 0 ]]; then
