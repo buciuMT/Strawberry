@@ -143,7 +143,7 @@ pub struct PresignedUrlResponse {
 }
 
 /// Internal task structure for the analysis message queue.
-/// 
+///
 /// This is not exposed in the API documentation directly but used for worker communication.
 #[derive(Serialize)]
 pub struct AnalysisTask {
@@ -184,11 +184,4 @@ pub struct CheckBookmarkResponse {
     pub updated_at: DateTime<Utc>,
     /// List of tags associated with the bookmark.
     pub tags: Vec<Tag>,
-}
-
-/// Request payload for manually adding a tag to a bookmark.
-#[derive(Deserialize, ToSchema)]
-pub struct AddTagRequest {
-    /// The name of the tag to add.
-    pub name: String,
 }

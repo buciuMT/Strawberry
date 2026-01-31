@@ -5,15 +5,15 @@
 //! 1.  **Creation**: Generating S3 pre-signed URLs for upload (`create_presigned_url`).
 //! 2.  **Confirmation**: Notifying the system when an upload is done (`notify_upload`).
 //! 3.  **Retrieval**: Fetching single (`get_bookmark_view`) or listed (`list_bookmark_view`) bookmarks.
-//! 4.  **Management**: Deleting, tagging, and checking for duplicates.
+//! 4.  **Management**: Deleting and checking for duplicates.
 //!
 //! All endpoints require the user to be authenticated via the `api_jwt_token` security scheme.
 
 use axum::{
-    extract::{Path, Query},
+    Json,
+    extract::Query,
     http::StatusCode,
     response::{IntoResponse, Result},
-    Json,
 };
 use std::time::Duration;
 use strawberry_auth::Authorized;
@@ -25,11 +25,11 @@ use crate::{
     context::{Context, ReqContext},
     extractors::BookmarkOwner,
     models::{
+        Bookmark, ListBookmarksQuery, Tag,
         bookmark::{
-            AddTagRequest, AnalysisTask, BookmarkView, CheckBookmarkRequest, CheckBookmarkResponse,
+            AnalysisTask, BookmarkView, CheckBookmarkRequest, CheckBookmarkResponse,
             CreateBookmarkRequest, NotifyUploadRequest, PresignedUrlResponse, PreviewBookmark,
         },
-        Bookmark, ListBookmarksQuery, Tag,
     },
     s3::BucketType,
 };
@@ -46,8 +46,6 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(list_bookmark_view::<C>))
         .routes(routes!(check_if_website_is_bookmarked::<C>))
         .routes(routes!(delete_bookmark::<C>))
-        .routes(routes!(add_tag::<C>))
-        .routes(routes!(remove_tag::<C>))
 }
 
 /// Generates a pre-signed S3 upload URL.
@@ -332,90 +330,10 @@ async fn delete_bookmark<C: Context>(
             StatusCode::INTERNAL_SERVER_ERROR
         })?;
 
-    ctx.db()
-        .bookmarks
-        .delete(bookmark.id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to delete bookmark");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
-
-    Ok(StatusCode::OK)
-}
-
-/// Adds a tag to a specific bookmark.
-///
-/// If the tag does not exist, it will be created.
-#[utoipa::path(
-    post,
-    path = "/v1/bookmark/{id}/tags",
-    operation_id = "v1.bookmark.add_tag",
-    tag = TAG,
-    security(("api_jwt_token" = [])),
-    params(
-        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid") 
-    ),
-    request_body = AddTagRequest,
-    responses(
-        (status = 200, description = "Tag added to bookmark"),
-        (status = 404, description = "Bookmark not found"),
-        (status = 401, description = "Unauthorized")
-    )
-)]
-async fn add_tag<C: Context>(
-    ctx: ReqContext<C>,
-    Authorized(actor): Authorized,
-    BookmarkOwner(bookmark): BookmarkOwner,
-    Json(payload): Json<AddTagRequest>,
-) -> Result<impl IntoResponse> {
-    ctx.db()
-        .bookmarks
-        .add_tag(bookmark.id, actor.id(), &payload.name)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to add tag");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
-
-    Ok(StatusCode::OK)
-}
-
-/// Removes a specific tag from a bookmark.
-///
-/// This dissociates the tag from the bookmark. It does not necessarily delete the tag itself
-/// from the system unless it is no longer used by any bookmark.
-#[utoipa::path(
-    delete,
-    path = "/v1/bookmark/{id}/tags/{name}",
-    operation_id = "v1.bookmark.remove_tag",
-    tag = TAG,
-    security(("api_jwt_token" = [])),
-    params(
-        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid"),
-        ("name" = String, Path, description = "The name of the tag")
-    ),
-    responses(
-        (status = 200, description = "Tag removed from bookmark"),
-        (status = 404, description = "Bookmark not found"),
-        (status = 401, description = "Unauthorized")
-    )
-)]
-async fn remove_tag<C: Context>(
-    ctx: ReqContext<C>,
-    Authorized(actor): Authorized,
-    BookmarkOwner(bookmark): BookmarkOwner,
-    Path(path): Path<(Uuid, String)>,
-) -> Result<impl IntoResponse> {
-    let (_, name) = path;
-    ctx.db()
-        .bookmarks
-        .remove_tag(bookmark.id, actor.id(), &name)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to remove tag");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
+    ctx.db().bookmarks.delete(bookmark.id).await.map_err(|e| {
+        tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to delete bookmark");
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
 
     Ok(StatusCode::OK)
 }
