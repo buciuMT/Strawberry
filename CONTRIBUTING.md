@@ -4,25 +4,64 @@ Thank you for contributing to Strawberry! Follow these guidelines to get started
 
 ## Prerequisites
 
-To setup the project, you need to have the following installed:
-- **TypeScript/JavaScript**: [Node.js](https://nodejs.org/) v24 and [pnpm](https://pnpm.io/)
-- **Rust**: [Rust](https://www.rust-lang.org/) v1.92
+This project uses [Nix](https://nixos.org/) with [Flakes](https://nixos.wiki/wiki/Flakes) to manage dependencies and the development environment.
+
+- **Nix**: Ensure Nix is installed.
+- **Flakes**: Ensure Flakes are enabled in your Nix configuration.
+- **direnv** (Optional but recommended): For automatic environment loading.
+
+To enter the development shell:
+```bash
+nix develop
+# or if using direnv
+direnv allow
+```
 
 ## Quick Start
 
-```bash
-# Clone and setup
-git clone https://github.com/unibuc-ro/proiect-inginerie-software-crft.git
-cd proiect-inginerie-software-crft
-docker-compose -f infra/docker/docker-compose.yml up -d
+1.  **Generate Secrets**
+    Generate the necessary development secrets.
+    ```bash
+    make secrets
+    ```
 
-# Create a branch
-git checkout -b feature/US-X.X-description
+2.  **Start Infrastructure**
+    This will start the Docker containers (Postgres, etc.).
+    ```bash
+    make up
+    ```
 
-# Make changes, commit, and push
-git commit -m "feat(scope): description"
-git push origin feature/US-X.X-description
-```
+3.  **Run Migrations**
+    Apply database migrations.
+    ```bash
+    make migrate
+    ```
+
+4.  **Configure Environment**
+    Copy the generated secrets to the correct `.env` files.
+    *(Note: `make up` may attempt to do this, but verify `.env` files in `apps/app`, `apps/api` are correct)*
+
+5.  **Start Applications**
+    
+    - **Frontend**:
+      ```bash
+      make app
+      ```
+    
+    - **Backend API**:
+      ```bash
+      make api
+      ```
+
+    - **AI Service**:
+      ```bash
+      make ai-service
+      ```
+    
+    - **Browser Extension**:
+      ```bash
+      make ext
+      ```
 
 ## Development Workflow
 
