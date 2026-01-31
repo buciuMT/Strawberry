@@ -72,10 +72,19 @@ function App() {
         // We update our local cache to match the backend's "Source of Truth"
         if (backendSaysIsSaved) {
           // Backend says "Saved" -> Ensure local storage matches
-          if (currentStorage[url]?.status !== "saved") {
+          // @ts-ignore
+          const bookmarkId = data?.id;
+          if (
+            currentStorage[url]?.status !== "saved" ||
+            currentStorage[url]?.id !== bookmarkId
+          ) {
             await bookmarkStatuses.setValue({
               ...currentStorage,
-              [url]: { status: "saved", timestamp: Date.now() },
+              [url]: {
+                status: "saved",
+                timestamp: Date.now(),
+                id: bookmarkId,
+              },
             });
           }
         } else {

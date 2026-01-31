@@ -199,4 +199,18 @@ impl BookmarkHub {
             _ => Error::Unexpected(e.into()),
         })
     }
+
+    pub async fn delete(&self, id: Uuid) -> Result<(), Error> {
+        sqlx::query(
+            r#"
+            DELETE FROM api.bookmarks WHERE id = $1
+            "#,
+        )
+        .bind(id)
+        .execute(&self.pool)
+        .await
+        .map_err(Error::Unexpected)?;
+
+        Ok(())
+    }
 }

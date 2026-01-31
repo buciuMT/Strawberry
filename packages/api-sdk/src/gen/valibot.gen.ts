@@ -31,6 +31,7 @@ export const vCheckBookmarkRequest = v.object({
 export const vCheckBookmarkResponse = v.object({
     bookmark_url: v.string(),
     created_at: v.pipe(v.string(), v.isoTimestamp()),
+    id: v.pipe(v.string(), v.uuid()),
     status: v.string(),
     updated_at: v.pipe(v.string(), v.isoTimestamp())
 });
@@ -105,6 +106,14 @@ export const vV1BookmarkCreatePresignedData = v.object({
 });
 
 export const vV1BookmarkCreatePresignedResponse = vPresignedUrlResponse;
+
+export const vV1BookmarkDeleteData = v.object({
+    body: v.optional(v.never()),
+    path: v.object({
+        id: v.pipe(v.string(), v.uuid())
+    }),
+    query: v.optional(v.never())
+});
 
 export const vGetBookmarkViewData = v.object({
     body: v.optional(v.never()),

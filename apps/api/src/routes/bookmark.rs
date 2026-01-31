@@ -28,6 +28,7 @@ pub fn router<C: Context>() -> OpenApiRouter<C> {
         .routes(routes!(get_bookmark_view::<C>))
         .routes(routes!(list_bookmark_view::<C>))
         .routes(routes!(check_if_website_is_bookmarked::<C>))
+        .routes(routes!(delete_bookmark::<C>))
 }
 
 #[derive(serde::Deserialize, utoipa::ToSchema, Debug)]
@@ -266,6 +267,7 @@ pub struct CheckBookmarkRequest {
 
 #[derive(serde::Serialize, utoipa::ToSchema)]
 pub struct CheckBookmarkResponse {
+    id: Uuid,
     bookmark_url: String,
     status: String,
     created_at: DateTime<Utc>,
@@ -297,9 +299,41 @@ async fn check_if_website_is_bookmarked<C: Context>(
         .await?;
 
     Ok(Json(CheckBookmarkResponse {
+        id: bookmark.id,
         bookmark_url: bookmark.original_url,
         status: bookmark.status,
         created_at: bookmark.created_at,
         updated_at: bookmark.updated_at,
     }))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/v1/bookmark/{id}",
+    operation_id = "v1.bookmark.delete",
+    tag = TAG,
+    security(("api_jwt_token" = [])),
+    params(
+        ("id" = String, Path, description = "The UUID of the bookmark", format = "uuid") 
+    ),
+    responses(
+        (status = 200, description = "Bookmark deleted"),
+        (status = 404, description = "Bookmark not found"),
+        (status = 401, description = "Unauthorized")
+    )
+)]
+async fn delete_bookmark<C: Context>(
+    ctx: ReqContext<C>,
+    BookmarkOwner(bookmark): BookmarkOwner,
+) -> Result<impl IntoResponse> {
+    ctx.db()
+        .bookmarks
+        .delete(bookmark.id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, bookmark_id = %bookmark.id, "Failed to delete bookmark");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+    Ok(StatusCode::OK)
 }

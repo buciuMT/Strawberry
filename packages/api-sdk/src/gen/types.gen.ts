@@ -33,6 +33,7 @@ export type CheckBookmarkRequest = {
 export type CheckBookmarkResponse = {
     bookmark_url: string;
     created_at: string;
+    id: string;
     status: string;
     updated_at: string;
 };
@@ -145,6 +146,36 @@ export type V1BookmarkCreatePresignedResponses = {
 };
 
 export type V1BookmarkCreatePresignedResponse = V1BookmarkCreatePresignedResponses[keyof V1BookmarkCreatePresignedResponses];
+
+export type V1BookmarkDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * The UUID of the bookmark
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/v1/bookmark/{id}';
+};
+
+export type V1BookmarkDeleteErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Bookmark not found
+     */
+    404: unknown;
+};
+
+export type V1BookmarkDeleteResponses = {
+    /**
+     * Bookmark deleted
+     */
+    200: unknown;
+};
 
 export type GetBookmarkViewData = {
     body?: never;
