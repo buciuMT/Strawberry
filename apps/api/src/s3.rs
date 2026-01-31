@@ -18,7 +18,10 @@ pub enum Error {
     GetSdk(#[from] aws_sdk_s3::error::SdkError<aws_sdk_s3::operation::get_object::GetObjectError>),
 
     #[error(transparent)]
-    DeleteSdk(#[from] aws_sdk_s3::error::SdkError<aws_sdk_s3::operation::delete_object::DeleteObjectError>),
+    DeleteSdk(
+        #[from]
+        aws_sdk_s3::error::SdkError<aws_sdk_s3::operation::delete_object::DeleteObjectError>,
+    ),
 
     #[error(transparent)]
     ByteStream(#[from] aws_sdk_s3::primitives::ByteStreamError),
