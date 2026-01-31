@@ -3,8 +3,8 @@ all: dev
 secrets:
 	./scripts/generate-dev-secrets.sh
 
-environment: secrets
-	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ ./apps/app/
+enviroment: secrets
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ 
 
 up: environment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d
@@ -49,6 +49,9 @@ migrate-add:
 # Run pending migrations
 migrate:
 	set -a && . ./apps/api/.env && set +a && export DATABASE_URL=$$DB_CONNECTION_URL && sqlx migrate run --source infra/pg/migrations
+
+seed-app:
+	cd apps/app && pnpm db:seed
 
 %:
 	@:

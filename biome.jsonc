@@ -5,7 +5,7 @@
     "enabled": true,
     "defaultBranch": "main",
     "clientKind": "git",
-    "useIgnoreFile": true
+    "useIgnoreFile": true,
   },
   "files": {
     "ignoreUnknown": true,
@@ -22,8 +22,8 @@
       "!**/.nuxt",
       "!**/.pnpm-store",
       "!**/graphql-env.d.ts",
-      "!**/gen/*"
-    ]
+      "!**/gen/*",
+    ],
   },
   "formatter": {
     "enabled": true,
@@ -32,7 +32,7 @@
     "indentWidth": 2,
     "lineEnding": "lf",
     "lineWidth": 90,
-    "attributePosition": "auto"
+    "attributePosition": "auto",
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
@@ -42,10 +42,10 @@
       "a11y": {
         "noSvgWithoutTitle": "off",
         "useSemanticElements": "warn",
-        "useFocusableInteractive": "warn"
+        "useFocusableInteractive": "warn",
       },
       "security": {
-        "noDangerouslySetInnerHtml": "error"
+        "noDangerouslySetInnerHtml": "error",
       },
       "correctness": {
         "noUnusedVariables": "error",
@@ -53,7 +53,7 @@
         "noUnusedImports": "error",
         "noChildrenProp": "off",
         "useJsxKeyInIterable": "error",
-        "noUnsafeOptionalChaining": "error"
+        "noUnsafeOptionalChaining": "error",
       },
       "style": {
         "useBlockStatements": "error",
@@ -75,10 +75,10 @@
         "useExportType": "error",
         "useThrowOnlyError": "error",
         "noShoutyConstants": "error",
-        "useDefaultParameterLast": "error"
+        "useDefaultParameterLast": "error",
       },
       "performance": {
-        "noDelete": "off"
+        "noDelete": "off",
       },
 
       "suspicious": {
@@ -86,7 +86,7 @@
         "useIsArray": "error",
         "noFallthroughSwitchClause": "error",
         "noExplicitAny": "error",
-        "recommended": true
+        "recommended": true,
       },
 
       "complexity": {
@@ -96,7 +96,7 @@
         "noUselessTypeConstraint": "error",
         "noUselessStringConcat": "error",
         "useOptionalChain": "error",
-        "useDateNow": "error"
+        "useDateNow": "error",
       },
 
       "nursery": {
@@ -104,11 +104,11 @@
           "level": "warn",
           "fix": "safe",
           "options": {
-            "functions": ["clsx", "cva", "cn"]
-          }
-        }
-      }
-    }
+            "functions": ["clsx", "cva", "cn"],
+          },
+        },
+      },
+    },
   },
   "javascript": {
     "formatter": {
@@ -119,15 +119,15 @@
       "arrowParentheses": "always",
       "bracketSpacing": true,
       "bracketSameLine": false,
-      "quoteStyle": "double"
-    }
+      "quoteStyle": "double",
+    },
   },
   "css": {
     "formatter": { "enabled": true },
     "linter": { "enabled": true },
     "assist": { "enabled": true },
     "parser": {
-      "tailwindDirectives": true
-    }
-  }
+      "tailwindDirectives": true,
+    },
+  },
 }

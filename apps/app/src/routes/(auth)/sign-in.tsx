@@ -66,7 +66,9 @@ function RouteComponent() {
             Welcome back!
           </Heading>
 
-          <Button onClick={() => authClient.signIn.social({ provider: "github" })}>
+          <Button
+            onClick={() => authClient.signIn.social({ provider: "github" })}
+          >
             <GithubLogo />
             Sign in with Github
             <LastUsedBadge method="github" />
@@ -122,7 +124,11 @@ function RouteComponent() {
                 )}
               </form.AppField>
 
-              <form.Submit variant="normal" className="mt-4 w-full">
+              <form.Submit
+                variant="normal"
+                className="mt-4 w-full"
+                data-testid="sign-in-submit"
+              >
                 Sign in
                 <LastUsedBadge method="email" />
               </form.Submit>

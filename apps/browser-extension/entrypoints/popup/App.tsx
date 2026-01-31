@@ -17,6 +17,8 @@ function App() {
   const client = useApi();
   const isAuth = !!session;
 
+  console.log("Session state in Popup:", session);
+  console.log(isAuth);
   const [tags] = useState<string[]>(["AI", "Productivity", "Tools"]);
 
   useEffect(() => {
@@ -40,6 +42,8 @@ function App() {
   });
 
   const currentUrl = currentTab?.url || null;
+
+  console.log("Current tab URL:", currentUrl);
 
   // Query for bookmark status (Source of Truth check)
   const { data: isBookmarked, isLoading: isChecking } = useQuery({

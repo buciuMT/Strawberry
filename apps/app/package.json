@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "db:seed": "tsx scripts/seed-auth.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.4.17",
@@ -40,7 +41,9 @@
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "catalog:react",
-    "vite": "catalog:",
+    "dotenv": "^17.2.3",
+    "tsx": "^4.20.6",
+    "vite": "^7.2.4",
     "vite-tsconfig-paths": "^5.1.4"
   }
 }
