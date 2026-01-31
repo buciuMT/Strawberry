@@ -3,9 +3,9 @@ import { sessionToken } from "./storage";
 import { authClient } from "./auth-client";
 
 // TODO: Replace with actual production domain when deployed
-export const AUTH_DOMAINS = ["http://localhost:5173", "https://strawberry.app"];
+export const AUTH_DOMAINS = [import.meta.env.WXT_APP_URL || "http://localhost:5173"];
 export const COOKIE_NAME = "better-auth.session_token";
-export const API_BASE_URL = "http://localhost:8080";
+export const API_BASE_URL = import.meta.env.WXT_API_URL || "http://localhost:8080";
 
 export async function createApiClient() {
   const token = await sessionToken.getValue();
