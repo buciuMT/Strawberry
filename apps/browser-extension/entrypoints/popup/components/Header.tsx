@@ -34,7 +34,7 @@ export function Header({ session }: HeaderProps) {
       </div>
       <div className="flex items-center gap-1.5">
         <a
-          href="https://strawberry.app/settings"
+          href="https://strawberry.buciu.pro/settings"
           target="_blank"
           rel="noreferrer"
           className="inline-flex"
@@ -48,7 +48,7 @@ export function Header({ session }: HeaderProps) {
           </Button>
         </a>
         <a
-          href="https://strawberry.app/profile"
+          href="https://strawberry.buciu.pro/settings"
           target="_blank"
           rel="noreferrer"
           className="inline-flex"
