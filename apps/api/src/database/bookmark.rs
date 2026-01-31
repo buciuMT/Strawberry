@@ -261,19 +261,48 @@ impl BookmarkHub {
         user_id: &str,
         tag_name: &str,
     ) -> Result<(), Error> {
-        sqlx::query(
+        let mut tx = self.pool.begin().await.map_err(Error::Unexpected)?;
+
+        let tag_id_row: Option<(Uuid,)> = sqlx::query_as(
             r#"
-            DELETE FROM api.bookmark_tags
-            WHERE bookmark_id = $1 
-            AND tag_id = (SELECT id FROM api.tags WHERE user_id = $2 AND name = $3)
+            SELECT id FROM api.tags WHERE user_id = $1 AND name = $2
             "#,
         )
-        .bind(bookmark_id)
         .bind(user_id)
         .bind(tag_name)
-        .execute(&self.pool)
+        .fetch_optional(&mut *tx)
         .await
         .map_err(Error::Unexpected)?;
+
+        if let Some((tag_id,)) = tag_id_row {
+            sqlx::query(
+                r#"
+                DELETE FROM api.bookmark_tags
+                WHERE bookmark_id = $1 AND tag_id = $2
+                "#,
+            )
+            .bind(bookmark_id)
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(Error::Unexpected)?;
+
+            sqlx::query(
+                r#"
+                DELETE FROM api.tags
+                WHERE id = $1
+                AND NOT EXISTS (
+                    SELECT 1 FROM api.bookmark_tags WHERE tag_id = $1
+                )
+                "#,
+            )
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(Error::Unexpected)?;
+        }
+
+        tx.commit().await.map_err(Error::Unexpected)?;
 
         Ok(())
     }

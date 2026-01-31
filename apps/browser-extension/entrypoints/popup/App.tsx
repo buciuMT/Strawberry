@@ -17,9 +17,6 @@ function App() {
   const client = useApi();
   const isAuth = !!session;
 
-  console.log("Session state in Popup:", session);
-  console.log(isAuth);
-
   useEffect(() => {
     // Refresh session if the token changes (e.g. background script syncs logout)
     const unwatch = sessionToken.watch(async () => {
@@ -41,8 +38,6 @@ function App() {
   });
 
   const currentUrl = currentTab?.url || null;
-
-  console.log("Current tab URL:", currentUrl);
 
   // Query for bookmark status (Source of Truth check)
   const { data: bookmarkData, isLoading: isChecking } = useQuery({

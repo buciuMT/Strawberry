@@ -3,6 +3,7 @@ use axum::{
     extract::{FromRequestParts, Path},
     http::{StatusCode, request::Parts},
 };
+use std::collections::HashMap;
 use strawberry_auth::Authorized;
 use uuid::Uuid;
 
@@ -16,9 +17,12 @@ impl<C: Context> FromRequestParts<C> for BookmarkOwner {
             .await
             .map_err(|_| StatusCode::UNAUTHORIZED)?;
 
-        let Path(bookmark_id) = Path::<Uuid>::from_request_parts(parts, ctx)
+        let Path(params) = Path::<HashMap<String, String>>::from_request_parts(parts, ctx)
             .await
             .map_err(|_| StatusCode::BAD_REQUEST)?;
+
+        let bookmark_id_str = params.get("id").ok_or(StatusCode::BAD_REQUEST)?;
+        let bookmark_id = Uuid::parse_str(bookmark_id_str).map_err(|_| StatusCode::BAD_REQUEST)?;
 
         let bookmark = ctx.db()
             .bookmarks
