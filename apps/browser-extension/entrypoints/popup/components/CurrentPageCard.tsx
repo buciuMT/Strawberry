@@ -19,6 +19,7 @@ interface CurrentPageCardProps {
   onBookmark: (data: BookmarkData) => void;
   tags: string[];
   url: string;
+  title?: string;
 }
 
 export interface ExtractedArticle {
@@ -43,6 +44,7 @@ export function CurrentPageCard({
   isBookmarked: initialIsBookmarked,
   tags,
   url,
+  title,
 }: CurrentPageCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [localIsSaving, setLocalIsSaving] = useState(false);
@@ -143,7 +145,7 @@ export function CurrentPageCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 space-y-1 overflow-hidden">
             <h3 className="truncate font-semibold text-[13px] text-foreground leading-tight tracking-tight">
-              Understanding Context in LLMs
+              {title || url}
             </h3>
             <p className="truncate font-mono text-[10px] text-muted-foreground/70">
               {url.replace(/^https?:\/\//, "")}
