@@ -4,7 +4,7 @@ secrets:
 	./scripts/generate-dev-secrets.sh
 
 enviroment: secrets
-	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ ./apps/app/
+	./scripts/generate-env.sh ./infra/docker/ ./apps/api/ ./apps/ai_service/ 
 
 up: enviroment
 	docker compose -f infra/docker/docker-compose.dev.yml up -d

@@ -15,7 +15,4 @@ test("Popup-ul ar trebui să ceară autentificare la prima deschidere", async ({
   // Butonul de Login (presupunând că userul nu e logat by default)
   const loginBtn = page.getByRole("button", { name: /log in/i });
   await expect(loginBtn).toBeVisible();
-
-  // 3. Facem o poză pentru dovadă (opțional)
-  // await page.screenshot({ path: 'e2e-results/initial-state.png' });
 });

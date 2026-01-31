@@ -7,7 +7,7 @@ async function main() {
 
   const testUser = {
     email: "test@strawberry.dev",
-    password: "parolaSecura123", // Better Auth o va hasha automat
+    password: "parolaSecura123@",
     name: "Test User",
   };
 
