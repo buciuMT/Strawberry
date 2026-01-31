@@ -44,3 +44,6 @@ jobs:
       # Run Formatting
       - name: Check Formatting
         run: pnpm exec turbo run fmt
+
+      - name: angle-ruler Typecheck
+        run: pnpm exec turbo run typecheck

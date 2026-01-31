@@ -76,6 +76,7 @@ async function syncAuthState() {
     // Check all domains
     for (const url of AUTH_DOMAINS) {
       const cookie = await browser.cookies.get({ url, name: COOKIE_NAME });
+      console.log(cookie);
       if (cookie) {
         await handleLogin(cookie.value);
         return;

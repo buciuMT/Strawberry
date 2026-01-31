@@ -4,7 +4,8 @@ import { authClient } from "./auth-client";
 
 // TODO: Replace with actual production domain when deployed
 export const AUTH_DOMAINS = [import.meta.env.WXT_APP_URL || "http://localhost:5173"];
-export const COOKIE_NAME = "better-auth.session_token";
+// export const COOKIE_NAME = "better-auth.session_token";
+export const COOKIE_NAME = "__Secure-better-auth.session_token";
 export const API_BASE_URL = import.meta.env.WXT_API_URL || "http://localhost:8080";
 
 export async function createApiClient() {
