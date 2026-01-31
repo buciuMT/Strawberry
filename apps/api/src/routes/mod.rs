@@ -11,6 +11,7 @@ use crate::{config::HttpConfig, context::Context};
 mod bookmark;
 mod foo;
 mod healthz;
+mod tag;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -44,6 +45,7 @@ pub fn new<C: Context>(ctx: C) -> Router {
     let (router, api) = OpenApiRouter::with_openapi(ApiDoc::openapi())
         .merge(foo::router())
         .merge(bookmark::router())
+        .merge(tag::router())
         .split_for_parts();
 
     let req_timeout = ctx.config().http_request_timeout();

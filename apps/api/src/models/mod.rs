@@ -1,8 +1,8 @@
 pub(crate) mod bookmark;
-mod tag;
+pub(crate) mod tag;
 pub use bookmark::{
-    AddTagRequest, AnalysisTask, Bookmark, BookmarkView, CheckBookmarkRequest,
-    CheckBookmarkResponse, CreateBookmarkRequest, ListBookmarksQuery, NotifyUploadRequest,
-    PresignedUrlResponse, PreviewBookmark,
+    AnalysisTask, Bookmark, BookmarkView, CheckBookmarkRequest, CheckBookmarkResponse,
+    CreateBookmarkRequest, ListBookmarksQuery, NotifyUploadRequest, PresignedUrlResponse,
+    PreviewBookmark,
 };
-pub use tag::{BookmarkTagRow, Tag};
+pub use tag::{AddTagRequest, BookmarkTagRow, Tag};
