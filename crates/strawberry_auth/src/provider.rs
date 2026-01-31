@@ -74,17 +74,18 @@ impl<C: Context> Authenticator for AuthProvider<C> {
 #[derive(Debug, serde::Deserialize)]
 struct Claims {
     sub: String,
+    #[allow(dead_code)]
     exp: usize,
     email: Option<String>,
     name: Option<String>,
 }
 
-impl Into<Actor> for Claims {
-    fn into(self) -> Actor {
+impl From<Claims> for Actor {
+    fn from(val: Claims) -> Self {
         Actor {
-            id: self.sub,
-            email: self.email,
-            name: self.name,
+            id: val.sub,
+            email: val.email,
+            name: val.name,
         }
     }
 }
@@ -137,7 +138,7 @@ impl axum::response::IntoResponse for Error {
             Error::InvalidToken | Error::MissingKid | Error::InvalidSignature => {
                 (StatusCode::UNAUTHORIZED, "invalid_token", self.to_string())
             }
-            Error::UnknownKey { .. } => (
+            Error::UnknownKey => (
                 StatusCode::UNAUTHORIZED,
                 "invalid_token",
                 "Invalid signing key".to_string(),

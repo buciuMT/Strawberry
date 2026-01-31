@@ -103,6 +103,7 @@ pub mod private {
     }
 
     #[inline]
+    #[allow(unused)]
     pub fn http_scheme(scheme: &str) -> std::borrow::Cow<'static, str> {
         match scheme {
             "http" => "http".into(),

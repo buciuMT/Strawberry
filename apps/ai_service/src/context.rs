@@ -1,14 +1,9 @@
 use std::sync::Arc;
 
 use strawberry_foundation::{clock::SystemClock, rand::RandGenerator};
-use strawberry_tracing::{RootSpan, RootSpanError};
+use strawberry_tracing::RootSpan;
 
-use crate::{
-    config::{self, AppConfig, Config},
-    db::Db,
-    nats::{self, Nats},
-    s3::S3,
-};
+use crate::{config::AppConfig, db::Db, nats::Nats, s3::S3};
 
 pub trait Context: Clone + Send + Sync + 'static + strawberry_foundation::Context {
     fn s3(&self) -> &S3;

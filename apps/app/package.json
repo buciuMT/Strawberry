@@ -7,7 +7,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "typecheck": "tsc",
-    "db:seed": "tsx scripts/seed-auth.ts"
+    "db:seed": "tsx scripts/seed-auth.ts",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@better-auth/passkey": "^1.4.17",

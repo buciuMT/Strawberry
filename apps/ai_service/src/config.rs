@@ -2,7 +2,6 @@ use crate::db;
 use crate::nats;
 use crate::o11y;
 use crate::s3;
-use std::env;
 use std::time::Duration;
 use strawberry_foundation::secret::Secret;
 
