@@ -29,8 +29,8 @@ export const auth = betterAuth({
     // jwt({ jwt: { audience: "http://localhost:8080", issuer: "http://localhost:5173" } }),
     jwt({
       jwt: {
-        audience: import.meta.env["API_URL"] || "http://localhost:8080",
-        issuer: import.meta.env["BETTER_AUTH_URL"] || "http://localhost:5173",
+        audience: process.env["API_URL"] || "http://localhost:8080",
+        issuer: process.env["BETTER_AUTH_URL"] || "http://localhost:5173",
       },
     }),
     passkey(),
