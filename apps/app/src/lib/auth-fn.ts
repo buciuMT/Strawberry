@@ -8,7 +8,7 @@ const authMiddleware = createMiddleware().server(async (ctx) => {
   const jwt = await auth.api.getToken({ headers: ctx.request.headers });
   const sdk = createStrawberryClient({
     auth: jwt.token,
-    baseUrl: "http://localhost:8080",
+    baseUrl: import.meta.env["API_URL"] || "http://localhost:8080",
   });
 
   return ctx.next({ context: { session, token: jwt.token, sdk } });

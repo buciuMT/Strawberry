@@ -26,7 +26,13 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    jwt({ jwt: { audience: "http://localhost:8080", issuer: "http://localhost:5173" } }),
+    // jwt({ jwt: { audience: "http://localhost:8080", issuer: "http://localhost:5173" } }),
+    jwt({
+      jwt: {
+        audience: import.meta.env["API_URL"] || "http://localhost:8080",
+        issuer: import.meta.env["BETTER_AUTH_URL"] || "http://localhost:5173",
+      },
+    }),
     passkey(),
     lastLoginMethod(),
     tanstackStartCookies(),
