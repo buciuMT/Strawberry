@@ -1,5 +1,7 @@
 # 🍓 Strawberry
 
+## THIS IS A UNIVERSITY PROJECT, while working, it is not production ready
+
 **AI-Powered Digital Archive for Knowledge Workers**
 
 Strawberry is an open-source, AI-powered digital archive designed to act as your "second brain." It moves beyond simple bookmarking by automatically synthesizing, connecting, and organizing your saved content for intelligent retrieval.
